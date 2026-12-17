@@ -1,0 +1,504 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><script src="web.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Похрюша"><title>Поросёнок Похрюша</title><style>nav,#nav{padding-bottom:env(safe-area-inset-bottom)}body{padding-top:env(safe-area-inset-top)}</style>
+<style>
+:root{--bg:#f4f5fa;--c:#fff;--t:#171a2b;--m:#6b7085;--a:#3b5bdb;--l:#e4e6ef;--r:#d6336c}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--c:#111318;--t:#eceef5;--m:#8d93a8;--a:#748ffc;--l:#252833}}
+*{box-sizing:border-box;margin:0;padding:0}body{font:15px system-ui,sans-serif;background:var(--bg);color:var(--t);padding:12px 12px 84px}
+h1{font-size:21px;margin:4px 0 12px}h2{font-size:15px}.card{background:var(--c);border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.m{color:var(--m);font-size:13px}.big{font-size:34px;font-weight:700}
+.bar{height:7px;background:var(--l);border-radius:4px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:var(--a)}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+button,input,select,textarea{font:inherit;color:var(--t);border:1px solid var(--l);background:var(--c);border-radius:10px;padding:10px;min-height:42px}
+button.p{background:var(--a);color:#fff;border-color:var(--a)}button.x{border:0;color:var(--m);min-height:32px;padding:4px 10px}
+input,select,textarea{width:100%;margin:4px 0 8px}label{display:block;font-size:13px;color:var(--m)}
+.item{padding:9px 0;border-top:1px solid var(--l);cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--c);border-top:1px solid var(--l);display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{border:0;border-radius:0;padding:14px 2px;color:var(--m)}nav button.on{color:var(--a);font-weight:700}
+video{width:100%;border-radius:12px;background:#000;margin-bottom:8px}svg{width:100%;height:150px}
+.card{box-shadow:0 2px 14px rgba(20,30,80,.07)}.hero{background:linear-gradient(135deg,#3b5bdb,#7048e8);color:#fff}.hero .m{color:#e5e9ff}.hero .bar{background:rgba(255,255,255,.28)}.hero .bar i{background:#fff}
+.check{color:var(--t);font-size:15px}.check input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--a)}
+a.btn{display:block;text-align:center;margin-top:10px;background:var(--a);color:#fff;border-radius:10px;padding:12px;text-decoration:none}
+nav button span{display:block;font-size:19px}nav button{font-size:12px;padding:8px 2px}
+.welcome{text-align:center;padding-top:22vh}.welcome .logo{font-size:84px}.welcome button{display:block;width:100%;margin-top:14px;padding:14px}
+.mascot{display:flex;align-items:flex-end;gap:8px;margin:4px 0 -4px;position:relative;z-index:1}.mascot img{width:52%;max-width:220px;display:block}
+.say{flex:1;background:var(--c);border-radius:18px 18px 18px 4px;padding:11px 12px;margin-bottom:26px;font-size:14px;font-weight:600;box-shadow:0 3px 14px rgba(20,30,80,.12)}
+.hero{border-radius:22px;padding:18px 16px}.hero .big{font-size:44px;line-height:1.05}
+.meal h2{display:flex;align-items:center;gap:10px;font-size:16px}.ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.i0{background:rgba(255,166,0,.18)}.i1{background:rgba(47,180,80,.18)}.i2{background:rgba(120,90,240,.2)}.i3{background:rgba(230,70,90,.16)}
+.meal button.p{width:42px;border-radius:50%;font-size:20px;padding:0}.thumb{width:46px;height:46px;border-radius:12px;object-fit:cover}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.two .card{margin:0;padding:12px;text-align:center}.two button{min-height:36px;padding:4px 14px}
+.ring{width:86px;height:86px;border-radius:50%;margin:8px auto;display:grid;place-items:center}.ring div{width:70px;height:70px;border-radius:50%;background:var(--c);display:flex;flex-direction:column;justify-content:center;font-size:18px;font-weight:700}.ring span{font-size:11px;font-weight:400;color:var(--m)}
+.welcome{padding-top:0}.welcome img{display:block;width:calc(100% + 24px);margin:-12px -12px 14px;border-radius:0 0 28px 28px}
+</style></head><body><div id="view"></div><nav id="nav"></nav>
+<script src="zxing.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), view=$('#view');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:0};
+const r=n=>Math.round(n);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const shift=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
+const MEALS=['Завтрак','Обед','Ужин','Перекусы'];
+// название, ккал, белки, жиры, углеводы на 100 г (средние значения)
+const BASE=`Гречка варёная,110,4,1.1,21
+Рис белый варёный,130,2.7,0.3,28
+Овсянка на воде,88,3,1.7,15
+Овсяные хлопья сухие,370,13,7,62
+Макароны варёные,150,5,0.9,30
+Перловка варёная,123,2.3,0.4,28
+Картофель варёный,86,1.9,0.1,20
+Картофельное пюре,106,2,4,15
+Хлеб белый,265,9,3.2,49
+Хлеб чёрный ржаной,215,7,1.3,43
+Куриная грудка варёная,165,31,3.6,0
+Куриное бедро запечённое,210,26,11,0
+Индейка филе,135,29,1.5,0
+Говядина тушёная,220,27,12,0
+Свинина жареная,290,25,21,0
+Фарш говяжий жареный,250,26,16,0
+Котлета мясная,240,15,16,10
+Пельмени варёные,250,11,12,25
+Сосиски,270,11,24,3
+Колбаса варёная,260,12,22,3
+Ветчина,145,18,7,2
+Лосось запечённый,206,22,12,0
+Сельдь солёная,220,18,16,0
+Треска отварная,105,23,0.9,0
+Тунец консервированный,116,26,1,0
+Килька в томате,125,13,7,4
+Яйцо куриное,143,13,10,0.7
+Омлет,155,11,12,2
+Молоко 2.5%,52,2.8,2.5,4.7
+Кефир 2.5%,50,2.9,2.5,4
+Йогурт натуральный,60,4,3,4.7
+Греческий йогурт,97,9,5,4
+Творог 5%,121,17,5,3
+Творог обезжиренный,75,16,0.5,3
+Сметана 20%,206,2.8,20,3.2
+Сыр твёрдый,360,24,29,0
+Сырники,220,14,9,20
+Масло сливочное,740,0.8,82,0.8
+Масло растительное,884,0,100,0
+Майонез,680,1,74,3
+Борщ,50,2,2,6
+Щи,35,1.5,1.8,3
+Куриный суп с лапшой,45,3,1.5,5
+Солянка,70,5,5,2
+Плов,190,7,8,23
+Салат Оливье,190,5,15,8
+Винегрет,120,1.6,8,10
+Салат овощной с маслом,90,1,7,5
+Блины,230,6,9,31
+Огурец,15,0.7,0.1,3.6
+Помидор,18,0.9,0.2,3.9
+Капуста белокочанная,25,1.3,0.1,6
+Морковь,41,0.9,0.2,10
+Лук репчатый,40,1.1,0.1,9
+Перец сладкий,31,1,0.3,6
+Брокколи варёная,35,2.4,0.4,7
+Фасоль консервированная,90,6,0.5,15
+Чечевица варёная,116,9,0.4,20
+Яблоко,52,0.3,0.2,14
+Банан,89,1.1,0.3,23
+Апельсин,47,0.9,0.1,12
+Мандарин,53,0.8,0.3,13
+Груша,57,0.4,0.1,15
+Виноград,69,0.7,0.2,18
+Клубника,32,0.7,0.3,8
+Арбуз,30,0.6,0.2,8
+Изюм,299,3,0.5,79
+Грецкий орех,654,15,65,14
+Миндаль,579,21,50,22
+Арахис,567,26,49,16
+Мёд,304,0.3,0,82
+Сахар,387,0,0,100
+Шоколад молочный,535,8,30,59
+Шоколад тёмный,546,5,31,61
+Печенье,450,7,17,68
+Мороженое пломбир,227,3.2,15,21
+Пицца,266,11,10,33
+Кофе без сахара,2,0.1,0,0
+Чай без сахара,1,0,0,0
+Сок апельсиновый,45,0.7,0.2,10
+Кола,42,0,0,10.6
+Пиво светлое,43,0.5,0,3.6
+Вино сухое,83,0.1,0,2.6
+Чёрный хлеб (leib),220,7,1.5,44
+Сепик (sepik),250,9,3,46
+Кама сухая (kama),360,14,4,66
+Кама на кефире (kamajook),85,3.5,2,13
+Мульгикапсад (mulgikapsad),95,4,5,9
+Мульгипудер (mulgipuder),110,3,3,18
+Кровяная колбаса (verivorst),240,8,15,19
+Студень (sült),150,17,9,0.5
+Бутерброд с килькой (kiluvõileib),220,9,11,21
+Пряная килька (vürtsikilu),180,15,13,0
+Копчёная скумбрия (suitsumakrell),300,19,25,0
+Салат из селёдки (heeringasalat),180,6,13,9
+Картофельный салат (kartulisalat),170,4,12,11
+Квашеная капуста тушёная (hapukapsas),80,1.5,5,7
+Свекольный салат (peedisalat),90,1.6,5,10
+Гороховый суп с копчёностями (hernesupp),75,5,2.5,8
+Фрикадельковый суп (frikadellisupp),50,3,2.5,4
+Рыбный суп (kalasupp),55,4,2.5,4
+Манный мусс (mannavaht),90,1,0.2,21
+Кисель ягодный (kissell),70,0.3,0.1,17
+Булочка с корицей (kaneelisai),350,7,12,53
+Вастлакукель со сливками (vastlakukkel),300,5,17,32
+Пирожок с мясом (lihapirukas),300,9,15,32
+Творожный сырок в шоколаде (kohuke),390,9,22,39
+Творожный крем (kohupiimakreem),160,8,6,18
+Кефир эстонский 2.5% (keefir),50,3,2.5,4
+Простокваша (hapupiim),50,3,2.5,4
+Квас (kali),30,0.2,0,7`.split('\n').map(l=>{const[n,k,p,f,c]=l.split(',');return{n,k:+k,p:+p,f:+f,c:+c}});
+// название, MET
+const SPORT=[['Ходьба',3.5],['Быстрая ходьба',4.5],['Бег',9],['Велосипед',7],['Плавание',7],['Силовая тренировка',5],['Йога',2.8],['Танцы',5],['Лыжи',8],['Уборка',3],['Работа в саду',4]];
+const KEY='dnevnik1', DATA_VERSION=2;
+const fresh=()=>({schemaVersion:DATA_VERSION,profile:null,days:{},foods:[],recipes:[],weights:{},cfg:{},chat:[]});
+function migrateData(raw){
+  const s=Object.assign(fresh(),raw&&typeof raw==='object'?raw:{});
+  // v1 (5.2 and earlier) used the same data fields without an explicit schema marker.
+  // Keep all user content; only normalize containers and mark the migrated version.
+  if(!s.days||typeof s.days!=='object'||Array.isArray(s.days))s.days={};
+  if(!Array.isArray(s.foods))s.foods=[];
+  if(!Array.isArray(s.recipes))s.recipes=[];
+  if(!s.weights||typeof s.weights!=='object'||Array.isArray(s.weights))s.weights={};
+  if(!s.cfg||typeof s.cfg!=='object'||Array.isArray(s.cfg))s.cfg={};
+  if(!Array.isArray(s.chat))s.chat=[];
+  Object.keys(s.days).forEach(k=>{const d=s.days[k];if(!d||typeof d!=='object')s.days[k]={food:[],sport:[],water:0};else{d.food=Array.isArray(d.food)?d.food.filter(x=>x&&typeof x==='object'):[];d.sport=Array.isArray(d.sport)?d.sport.filter(x=>x&&typeof x==='object'):[];if(!Number.isFinite(+d.water))d.water=0;}});
+  s.schemaVersion=DATA_VERSION;
+  return s;
+}
+let S=fresh();try{S=migrateData(JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=fresh();try{localStorage.setItem(KEY+'_broken',localStorage.getItem(KEY))}catch(_){}}
+const save=()=>{try{S.schemaVersion=DATA_VERSION;localStorage.setItem(KEY,JSON.stringify(S));setTimeout(syncReminders)}catch(e){alert('Не удалось сохранить: память переполнена')}};
+let tab='diary',date=iso(new Date()),meal=0,stack=[],reader=null,draft=null;
+const day=(d=date)=>S.days[d]||{food:[],sport:[],water:0};
+const edit=()=>S.days[date]||(S.days[date]={food:[],sport:[],water:0});
+const sum=a=>a.reduce((s,x)=>({k:s.k+x.k*x.g/100,p:s.p+x.p*x.g/100,f:s.f+x.f*x.g/100,c:s.c+x.c*x.g/100}),{k:0,p:0,f:0,c:0});
+const lastWeight=()=>{const k=Object.keys(S.weights).sort().pop();return k?S.weights[k]:S.profile?.weight||70};
+function goals(P=S.profile){
+  const w=lastWeight(), bmr=10*w+6.25*P.height-5*P.age+(P.sex==='m'?5:-161), tdee=bmr*P.act;
+  const bmi=w/(P.height/100)**2; let delta=P.goal==='lose'?-P.rate*1100:P.goal==='gain'?P.rate*1100:0;
+  if(bmi<18.5&&delta<0)delta=0;
+  const k=r(P.manual||Math.max(P.sex==='m'?1500:1200,tdee+delta));
+  return{k,p:r(k*P.mp/400),f:r(k*P.mf/900),c:r(k*P.mc/400),water:r(w*30/250),tdee:r(tdee),bmi};
+}
+const bar=(label,v,max,unit='г')=>`<div><div class="m">${label}</div><b>${r(v)}</b><span class="m"> / ${max} ${unit}</span><div class="bar"><i style="width:${Math.min(100,v/max*100||0)}%"></i></div></div>`;
+const STEP_GOAL=8000;
+function phrase(d,left){
+  if(date!==iso(new Date()))return 'Хрю! Это запись за другой день.';
+  const h=new Date().toTimeString().slice(0,5),miss=times().map((t,i)=>t&&h>=t&&!d.food.some(x=>x.meal===i)?i:-1).filter(i=>i>=0).pop();
+  if(miss!==undefined)return ['Хрю! Не забудь записать завтрак.','Хрю! Не забудь записать обед.','Хрю! Не забудь записать ужин.'][miss];
+  if(left<0)return 'Хрю! Всё записано честно, это уже хорошо.';
+  return d.food.length?'Хрю! Так держать!':'Хрю! Что сегодня вкусного?';
+}
+const ring=(v,max,color,body)=>`<div class="ring" style="background:conic-gradient(${color} ${Math.min(100,v/max*100||0)}%,var(--l) 0)"><div>${body}</div></div>`;
+function diary(){
+  const d=day(),g=goals(),t=sum(d.food),burn=d.sport.reduce((s,x)=>s+x.k,0),left=g.k-t.k+burn,today=date===iso(new Date());
+  const title=today?'Сегодня':new Date(date+'T12:00').toLocaleDateString({et:'et-EE',en:'en-GB'}[S.cfg.lang]||'ru-RU',{day:'numeric',month:'long',weekday:'short'});
+  return `<div class="row"><button onclick="date=shift(date,-1);render()">‹</button><h2>${title}</h2><button onclick="date=shift(date,1);render()">›</button></div>
+  <div class="mascot"><img src="board.png" alt=""><div class="say">${phrase(d,left)}</div></div>
+  <div class="card hero"><div class="row"><div><div class="big">${r(left)}</div><div class="m">ккал осталось</div></div>
+  <div class="m" style="text-align:right">Цель ${g.k}<br>Еда ${r(t.k)}<br>Спорт ${r(burn)}</div></div>
+  <div class="g">${bar('Белки',t.p,g.p)}${bar('Жиры',t.f,g.f)}${bar('Углеводы',t.c,g.c)}</div></div>
+  ${MEALS.map((m,i)=>{const a=d.food.map((x,j)=>[x,j]).filter(([x])=>x.meal===i);return `<div class="card meal"><div class="row"><h2><i class="ico i${i} raw" style="font-style:normal">${['☀️','🍲','🌙','🍎'][i]}</i><span>${m}</span> <span class="m">${r(sum(a.map(z=>z[0])).k)} ккал</span></h2><button class="p" onclick="meal=${i};open_(search)">+</button></div>
+  ${a.map(([x,j])=>`<div class="item row">${/^data:image\/jpeg;base64,[\w+\/=]+$/.test(x.img||'')?`<img class="thumb" src="${x.img}" alt="">`:''}<div onclick="editEntry(${j})" style="flex:1">${esc(x.n)}<div class="m">${r(x.g)} г</div></div><b>${r(x.k*x.g/100)}</b><button class="x" onclick="del('food',${j})">✕</button></div>`).join('')}</div>`}).join('')}
+  <div class="two"><div class="card"><h2>💧 <span>Вода</span></h2>${ring(d.water,g.water,'#22a7f0',`${d.water*0.25}<span>л</span>`)}<div class="m">из ${g.water} стаканов по 250 мл</div><button onclick="water(-1)">−</button> <button class="p" onclick="water(1)">+</button></div>
+  <div class="card"><h2>👟 <span>Часы</span></h2>${ring(d.steps||0,STEP_GOAL,'#2fb450',d.steps!=null?`${d.steps}<span>шагов</span>`:'—')}<div class="m">из ${STEP_GOAL} шагов</div>${today?'<button onclick="syncHealth()">Синхронизировать</button>':''}</div></div>
+  ${medsCard()}
+  ${targetCard()}<button style="width:100%;margin-bottom:10px" onclick="open_(nutrients)">Все нутриенты за день</button>
+  <div class="card"><div class="row"><h2>Активность</h2><button class="p" onclick="open_(sportForm)">+</button></div>${d.sport.map((x,j)=>`<div class="item row"><div style="flex:1">${esc(x.n)}<div class="m">${x.watch?'не добавляй ту же тренировку вручную':x.min+' мин'}</div></div><b>${x.k}</b><button class="x" onclick="del('sport',${j})">✕</button></div>`).join('')}</div>
+  <button style="width:100%" onclick="copyPrev()">Скопировать еду за предыдущий день</button>`;
+}
+function water(n){const d=edit();d.water=Math.max(0,d.water+n);save();render()}
+function del(kind,j){edit()[kind].splice(j,1);save();render()}
+function copyPrev(){const a=day(shift(date,-1)).food;if(!a.length)return alert('За предыдущий день записей нет');edit().food.push(...a.map(x=>({...x})));save();render()}
+const allFoods=()=>[...S.recipes,...S.foods,...BASE];
+let results=[];
+const val=(x,f)=>x.known?.[f]===false?'—':x[f];
+function search(){return `<h1>${draft?'Ингредиент':MEALS[meal]}</h1><input id="q" placeholder="Поиск продукта" oninput="showList()">
+  <div class="row"><button onclick="online()">Искать в интернете</button><button onclick="open_(scan)">Штрихкод</button><button onclick="open_(foodForm)">+ Свой</button></div>
+  <div class="row" style="margin-top:8px"><button onclick="open_(aiAdd)" style="flex:1">📷 Фото</button><button onclick="voice()" style="flex:1">🎤 Голос</button><button onclick="estonia()" style="flex:1">🇪🇪 Эстония</button><button onclick="usda()" style="flex:1">USDA</button></div>
+  <div class="card" id="res" style="margin-top:10px"></div>`}
+function show(a,note=''){results=a;const el=$('#res');if(el)el.innerHTML=(note?`<div class="m">${note}</div>`:'')+a.map((x,i)=>`<div class="item row" onclick="pick(${i})"><div>${esc(x.n)}<div class="m">Б ${val(x,'p')} · Ж ${val(x,'f')} · У ${val(x,'c')}</div></div><b>${val(x,'k')}</b></div>`).join('')}
+function showList(){const q=$('#q').value.trim().toLowerCase().replace(/ё/g,'е');
+  let a=allFoods();if(q)a=a.filter(x=>(x.n+' '+(ET[x.n]||'')+' '+(ENG[x.n]||'')).toLowerCase().replace(/ё/g,'е').includes(q));
+  else{const seen=new Map();Object.keys(S.days).sort().reverse().forEach(k=>S.days[k].food.forEach(x=>seen.has(x.n)||seen.set(x.n,x)));a=[...seen.values(),...a.filter(x=>!seen.has(x.n))]}
+  show(a.slice(0,50),a.length?'ккал на 100 г':'Ничего не найдено. Попробуй поиск в интернете.')}
+const off=p=>{const n=p.nutriments||{},has=k=>n[k+'_100g']!=null&&Number.isFinite(+n[k+'_100g']),v=k=>has(k)?Math.round((+n[k+'_100g'])*10)/10:0;const brand=Array.isArray(p.brands)?p.brands[0]:p.brands;
+  const x={};[['fiber','Клетчатка'],['sugars','Сахара'],['saturated-fat','Насыщенные жиры'],['salt','Соль']].forEach(([id,name])=>{if(n[id+'_100g']!=null)x[name]=[v(id),'г']});
+  return{x:Object.keys(x).length?x:undefined,known:{k:has('energy-kcal')||has('energy'),p:has('proteins'),f:has('fat'),c:has('carbohydrates')},n:[p['product_name_'+LANG()]||p.product_name||'Без названия',brand].filter(Boolean).join(', '),k:r(v('energy-kcal')||(has('energy')?v('energy')/4.184:0)),p:v('proteins'),f:v('fat'),c:v('carbohydrates')}};
+async function get(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const x=await fetch(url,{signal:c.signal});if(!x.ok&&x.status!==404)throw Error(x.status);return await x.json()}finally{clearTimeout(t)}}
+async function online(){const q=$('#q').value.trim();if(!q)return alert('Напиши название');show([],'Ищу…');
+  const e=encodeURIComponent(q),urls=[`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${e}&search_simple=1&action=process&json=1&page_size=25`,`https://search.openfoodfacts.org/search?q=${e}&page_size=25&langs=ru,en`];
+  for(const u of urls){try{const j=await get(u),a=(j.products||j.hits||[]).map(off).filter(x=>x.k>0);return show(a,a.length?'Open Food Facts, ккал на 100 г':'Ничего не найдено')}catch(err){}}
+  show([],'Поиск в интернете сейчас недоступен. Добавь продукт вручную.')}
+async function barcode(code){code=String(code).replace(/\D/g,'');if(!code)return;const st=$('#st');st.textContent='Ищу '+code+'…';
+  try{const j=await get(`https://world.openfoodfacts.org/api/v2/product/${code}.json`);
+    if(!j.product){st.textContent='Этого кода нет в базе. Добавь продукт вручную.';return}
+    goBack();results=[off(j.product)];pick(0)}catch(e){st.textContent='Нет связи с базой'}}
+function scan(){setTimeout(async()=>{try{reader=new ZXing.BrowserMultiFormatReader();await reader.decodeFromConstraints({video:{facingMode:'environment'}},'cam',res=>{if(res&&reader){stopScan();barcode(res.getText())}})}catch(e){const s=$('#st');if(s)s.textContent='Камера недоступна. Введи цифры вручную.'}});
+  return `<h1>Штрихкод</h1><video id="cam" muted playsinline></video><div class="m" id="st">Наведи камеру на код</div><input id="code" inputmode="numeric" placeholder="или введи цифры"><button class="p" onclick="barcode($('#code').value)">Найти</button>`}
+function stopScan(){if(typeof camStream!=='undefined'&&camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}if(reader){const x=reader;reader=null;x.reset()}}
+function pick(i){const x=results[i];open_(()=>amount(x,100,'add'))}
+let current=null;
+function amount(x,g,mode,j){current={x,j,mode};return `<h1>${esc(x.n)}</h1><div class="card"><div class="m">${x.known?.k===false?'—':x.k} ккал · Б ${x.known?.p===false?'—':x.p} · Ж ${x.known?.f===false?'—':x.f} · У ${x.known?.c===false?'—':x.c} на 100 г</div></div><button onclick="loadNutrients()">${x.x?'Нутриенты: '+Object.keys(x.x).length:'Загрузить нутриенты (USDA)'}</button>${x.x?nutrientList(Object.entries(x.x),'на 100 г'):''}<label>Вес порции, г</label><input id="g" inputmode="decimal" value="${g}"><button class="p" style="width:100%" onclick="addAmount()">${mode==='add'?'Добавить':'Сохранить'}</button>`}
+function addAmount(){const g=num($('#g').value),{x,j,mode}=current;if(!g)return alert('Укажи вес');const e={n:x.n,k:x.k,p:x.p,f:x.f,c:x.c,x:x.x,en:x.en,known:x.known,g,meal};
+  if(mode==='edit'){edit().food[j]={...e,meal:x.meal};save();return goBack()}
+  if(draft){draft.items.push(e);stack=[];tab='more';open_(recipeForm);return}
+  edit().food.push(e);save();stack=[];render()}
+function editEntry(j){const x=day().food[j];open_(()=>amount(x,x.g,'edit',j))}
+function foodForm(){return `<h1>Свой продукт</h1>${[['n','Название'],['k','Ккал на 100 г'],['p','Белки, г'],['f','Жиры, г'],['c','Углеводы, г']].map(([i,l])=>`<label>${l}</label><input id="f_${i}" ${i==='n'?'':'inputmode="decimal"'}>`).join('')}<button class="p" onclick="saveFood()">Сохранить</button>`}
+function saveFood(){const o={n:$('#f_n').value.trim()};if(!o.n)return alert('Нужно название');'kpfc'.split('').forEach(i=>o[i]=num($('#f_'+i).value));S.foods.unshift(o);save();goBack()}
+function recipeForm(){const t=sum(draft.items);return `<h1>Рецепт</h1><label>Название</label><input id="rn" value="${esc(draft.n)}" oninput="draft.n=this.value"><div class="card">${draft.items.map((x,i)=>`<div class="item row"><span>${esc(x.n)}, ${r(x.g)} г</span><button class="x" onclick="draft.items.splice(${i},1);render()">✕</button></div>`).join('')}<div class="m">Всего ${r(t.k)} ккал</div></div>
+  <button onclick="open_(search)">+ Ингредиент</button><label style="margin-top:10px">Вес готового блюда, г (пусто = сумма ингредиентов)</label><input id="rw" inputmode="decimal"><button class="p" onclick="saveRecipe()">Сохранить</button>`}
+function saveRecipe(){const n=draft.n.trim(),w=num($('#rw').value)||draft.items.reduce((s,x)=>s+x.g,0);if(!n||!draft.items.length)return alert('Нужны название и ингредиенты');
+  const t=sum(draft.items),h=v=>Math.round(v/w*1000)/10;const nx=totals(draft.items);Object.keys(nx).forEach(key=>nx[key]=[+(nx[key][0]/w*100).toFixed(3),nx[key][1]]);S.recipes.unshift({n,k:r(t.k/w*100),p:h(t.p),f:h(t.f),c:h(t.c),x:Object.keys(nx).length?nx:undefined});draft=null;save();stack=[];render()}
+function sportForm(){return `<h1>Активность</h1><label>Вид</label><select id="sp">${SPORT.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('')}</select><label>Минуты</label><input id="mi" inputmode="numeric" value="30"><button class="p" onclick="addSport()">Добавить</button>`}
+function addSport(){const s=SPORT[$('#sp').value],min=num($('#mi').value);if(!min)return;edit().sport.push({n:s[0],min,k:r(s[1]*lastWeight()*min/60)});save();goBack()}
+function chart(points){if(points.length<2)return '<div class="m">График появится после двух записей</div>';
+  const v=points.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v),d=hi-lo||1;
+  return `<svg viewBox="0 0 300 100" preserveAspectRatio="none"><polyline fill="none" stroke="var(--a)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${v.map((y,i)=>`${i*300/(v.length-1)},${95-(y-lo)/d*90}`).join(' ')}"/></svg><div class="row m"><span>${points[0][0].slice(5)}</span><span>мин ${r(lo*10)/10} · макс ${r(hi*10)/10}</span><span>${points.at(-1)[0].slice(5)}</span></div>`}
+let span=7;
+function reports(){const dates=[...Array(span)].map((_,i)=>shift(iso(new Date()),i-span+1)),logged=dates.filter(d=>day(d).food.length),t=sum(logged.flatMap(d=>day(d).food)),n=logged.length||1,g=goals();
+  const w=Object.entries(S.weights).sort();
+  return `<h1>Отчёты</h1><button style="width:100%;margin-bottom:10px" onclick="open_(reportScreen)">📄 Отчёт (PDF)</button>${targetCard()}<div class="card"><h2>Вес</h2>${chart(w.slice(-60))}<label>Вес сегодня, кг</label><input id="wt" inputmode="decimal"><button class="p" onclick="addWeight()">Записать</button><div class="m">ИМТ ${g.bmi.toFixed(1)}</div></div>
+  <div class="row"><button class="${span===7?'p':''}" style="flex:1" onclick="span=7;render()">7 дней</button><button class="${span===30?'p':''}" style="flex:1" onclick="span=30;render()">30 дней</button></div>
+  <div class="card" style="margin-top:10px"><h2>Калории по дням</h2>${chart(logged.map(d=>[d,sum(day(d).food).k]))}<div class="g">${bar('Ккал в среднем',t.k/n,g.k,'')}${bar('Белки',t.p/n,g.p)}${bar('Жиры',t.f/n,g.f)}${bar('Углеводы',t.c/n,g.c)}</div><div class="m">Дней с записями: ${logged.length}</div></div>`}
+function addWeight(){const w=num($('#wt').value);if(w<25||w>400)return alert('Проверь вес');S.weights[iso(new Date())]=w;save();render()}
+function profile(){const P=S.profile||{sex:'m',age:30,height:175,weight:75,act:1.375,goal:'keep',rate:0.5,mp:25,mf:30,mc:45,manual:''};
+  const opt=(id,list,v)=>`<select id="${id}">${list.map(([a,b])=>`<option value="${a}" ${a==v?'selected':''}>${b}</option>`).join('')}</select>`;
+  const inp=(id,l,v)=>`<label>${l}</label><input id="${id}" inputmode="decimal" value="${v}">`;
+  return `${langSwitch()}<h1>Профиль и цели</h1><label>Пол</label>${opt('sex',[['m','Мужской'],['f','Женский']],P.sex)}${inp('age','Возраст',P.age)}${inp('height','Рост, см',P.height)}${inp('weight','Вес, кг',lastWeightFor(P))}${inp('target','Желаемый вес, кг',P.target||'')}
+  <label>Активность</label>${opt('act',[[1.2,'Сидячая'],[1.375,'Лёгкая'],[1.55,'Средняя'],[1.725,'Высокая']],P.act)}
+  <label>Цель</label>${opt('goal',[['lose','Снизить вес'],['keep','Держать вес'],['gain','Набрать вес']],P.goal)}
+  <label>Темп, кг в неделю</label>${opt('rate',[[0.25,'0,25'],[0.5,'0,5'],[0.75,'0,75']],P.rate)}
+  <div class="g"><div>${inp('mp','Белки %',P.mp)}</div><div>${inp('mf','Жиры %',P.mf)}</div><div>${inp('mc','Углеводы %',P.mc)}</div></div>
+  ${inp('manual','Своя норма ккал (необязательно)',P.manual||'')}<button class="p" style="width:100%" onclick="saveProfile()">Сохранить</button>`}
+const lastWeightFor=P=>S.profile?lastWeight():P.weight;
+const P_target=()=>num($('#target').value)||'';
+function saveProfile(){const v=id=>num($('#'+id).value),P={sex:$('#sex').value,goal:$('#goal').value,act:+$('#act').value,rate:+$('#rate').value,age:v('age'),height:v('height'),weight:v('weight'),mp:v('mp'),mf:v('mf'),mc:v('mc'),manual:v('manual')||'',target:P_target()};
+  if(P.age<18)return alert('Расчёт норм рассчитан на взрослых от 18 лет');
+  if(P.age>100||P.height<120||P.height>230||P.weight<35||P.weight>400)return alert('Проверь возраст, рост и вес');
+  if(Math.abs(P.mp+P.mf+P.mc-100)>0.5)return alert('Белки, жиры и углеводы должны давать 100%');
+  const min=P.sex==='m'?1500:1200;if(P.manual&&P.manual<min)return alert('Норма ниже '+min+' ккал только под наблюдением врача');
+  if(P.goal==='lose'&&P.weight/(P.height/100)**2<18.5)return alert('При таком весе снижать его не стоит. Выбери другую цель.');
+  if(P.target){const t=P.target;
+    if(t/(P.height/100)**2<18.5)return alert('Желаемый вес слишком низкий для твоего роста');
+    if(t>400)return alert('Проверь желаемый вес');
+    if(P.goal==='lose'&&t>=P.weight)return alert('Для снижения желаемый вес должен быть меньше текущего');
+    if(P.goal==='gain'&&t<=P.weight)return alert('Для набора желаемый вес должен быть больше текущего')}
+  S.profile=P;S.weights[iso(new Date())]=P.weight;save();stack=[];tab='diary';render()}
+function more(){const g=goals();return `<h1>Ещё</h1>${langSwitch()}<div class="card"><div class="m">Твой расход около ${g.tdee} ккал в день, цель ${g.k}. Расчёт приблизительный и не заменяет врача.</div></div>
+  <div class="card"><div class="item" onclick="open_(profile)">Профиль и цели</div><div class="item" onclick="draft={n:'',items:[]};open_(recipeForm)">Новый рецепт</div><div class="item" onclick="open_(foodForm)">Новый продукт</div><div class="item" onclick="open_(reportScreen)">Отчёт</div><div class="item" onclick="open_(help)">Справка</div><div class="item" onclick="open_(remindScreen)">Напоминания</div><div class="item" onclick="open_(medsScreen)">Лекарства и витамины</div><div class="item" onclick="open_(keys)">Ключи ИИ и USDA</div><div class="item" onclick="backup()">Сохранить копию данных</div><div class="item" onclick="open_(restore)">Восстановить из копии</div></div>`}
+function backup(){const t=JSON.stringify({...S,schemaVersion:DATA_VERSION,cfg:{}});window.Android?Android.saveFile(t,'dnevnik-'+iso(new Date())+'.json'):prompt('Скопируй',t)}
+function restore(){return `<h1>Восстановление</h1><label>Файл копии</label><input type="file" onchange="readBackup(this.files[0]);this.value=''"><label>или текст копии</label><textarea id="bk" rows="8" placeholder="Вставь текст копии"></textarea><button class="p" onclick="doRestore()">Восстановить</button>`}
+function readBackup(f){if(!f)return;f.text().then(t=>{$('#bk').value=t;doRestore()}).catch(()=>alert('Не удалось прочитать файл'))}
+function onSaved(ok){alert(ok?'Копия сохранена':'Не удалось сохранить файл')}
+function doRestore(){try{
+  const o=JSON.parse($('#bk').value);
+  if(!o||typeof o!=='object'||!o.days||typeof o.days!=='object'||!o.profile||typeof o.profile!=='object')throw 0;
+  if(o.schemaVersion!=null&&(!Number.isInteger(o.schemaVersion)||o.schemaVersion>DATA_VERSION||o.schemaVersion<1))throw 0;
+  if(!confirm('Заменить все текущие данные?'))return;
+  const cfg=S.cfg;S=migrateData(o);S.cfg=cfg;save();stack=[];tab='diary';render();
+}catch(e){alert('Это не поддерживаемая копия дневника')}}
+
+const EN=Object.fromEntries(`Гречка варёная=buckwheat groats cooked|Рис белый варёный=rice white cooked|Овсянка на воде=oats cooked with water|Овсяные хлопья сухие=oats raw|Макароны варёные=pasta cooked|Перловка варёная=barley pearled cooked|Картофель варёный=potatoes boiled|Картофельное пюре=potatoes mashed|Хлеб белый=bread white|Хлеб чёрный ржаной=bread rye|Куриная грудка варёная=chicken breast cooked|Куриное бедро запечённое=chicken thigh roasted|Индейка филе=turkey breast cooked|Говядина тушёная=beef braised|Свинина жареная=pork cooked|Фарш говяжий жареный=ground beef cooked|Яйцо куриное=egg whole raw|Омлет=egg omelet|Лосось запечённый=salmon cooked|Сельдь солёная=herring pickled|Треска отварная=cod cooked|Тунец консервированный=tuna canned in water|Молоко 2.5%=milk reduced fat|Кефир 2.5%=kefir|Йогурт натуральный=yogurt plain|Греческий йогурт=yogurt greek plain|Творог 5%=cottage cheese|Творог обезжиренный=cottage cheese nonfat|Сметана 20%=sour cream|Сыр твёрдый=cheese cheddar|Масло сливочное=butter|Масло растительное=oil sunflower|Огурец=cucumber raw|Помидор=tomatoes raw|Капуста белокочанная=cabbage raw|Морковь=carrots raw|Лук репчатый=onions raw|Перец сладкий=peppers sweet red raw|Брокколи варёная=broccoli cooked|Фасоль консервированная=beans kidney canned|Чечевица варёная=lentils cooked|Яблоко=apples raw|Банан=bananas raw|Апельсин=oranges raw|Мандарин=tangerines raw|Груша=pears raw|Виноград=grapes raw|Клубника=strawberries raw|Арбуз=watermelon raw|Изюм=raisins|Грецкий орех=walnuts|Миндаль=almonds|Арахис=peanuts raw|Мёд=honey|Сахар=sugar granulated|Шоколад молочный=milk chocolate|Шоколад тёмный=dark chocolate|Пицца=pizza cheese|Кола=cola|Пиво светлое=beer light|Вино сухое=wine table`.split('|').map(s=>s.split('=')));
+const RU={'Fiber, total dietary':'Клетчатка','Sugars, total including NLEA':'Сахара','Total Sugars':'Сахара','Calcium, Ca':'Кальций','Iron, Fe':'Железо','Magnesium, Mg':'Магний','Phosphorus, P':'Фосфор','Potassium, K':'Калий','Sodium, Na':'Натрий','Zinc, Zn':'Цинк','Copper, Cu':'Медь','Manganese, Mn':'Марганец','Selenium, Se':'Селен','Vitamin A, RAE':'Витамин A','Vitamin C, total ascorbic acid':'Витамин C','Vitamin D (D2 + D3)':'Витамин D','Vitamin E (alpha-tocopherol)':'Витамин E','Vitamin K (phylloquinone)':'Витамин K','Thiamin':'B1 тиамин','Riboflavin':'B2 рибофлавин','Niacin':'B3 ниацин','Pantothenic acid':'B5','Vitamin B-6':'B6','Folate, total':'Фолаты','Vitamin B-12':'B12','Choline, total':'Холин','Cholesterol':'Холестерин','Fatty acids, total saturated':'Насыщенные жиры','Fatty acids, total monounsaturated':'Мононенасыщенные жиры','Fatty acids, total polyunsaturated':'Полиненасыщенные жиры','Fatty acids, total trans':'Трансжиры','Water':'Вода','Caffeine':'Кофеин','Alcohol, ethyl':'Алкоголь','Ash':'Зола','Starch':'Крахмал','Retinol':'Ретинол','Carotene, beta':'Бета-каротин','Lycopene':'Ликопин','Tryptophan':'Триптофан','Leucine':'Лейцин','Lysine':'Лизин'};
+const UNIT={G:'г',MG:'мг',UG:'мкг',IU:'МЕ'};
+const totals=a=>a.reduce((t,e)=>{for(const[n,[v,u]]of Object.entries(e.x||{})){t[n]=t[n]||[0,u];t[n][0]+=v*e.g/100}return t},{});
+const nutrientList=(a,note)=>`<div class="card"><div class="m">${note}</div>${a.sort((x,y)=>x[0].localeCompare(y[0],'ru')).map(([n,[v,u]])=>`<div class="item row"><span>${esc(n)}</span><b>${+v.toFixed(2)} ${esc(u)}</b></div>`).join('')}</div>`;
+function nutrients(){const f=day().food,n=f.filter(e=>e.x).length,a=Object.entries(totals(f));
+  return `<h1>Нутриенты</h1><div class="m">Подробные данные есть у ${n} из ${f.length} записей, поэтому суммы могут быть занижены. Чтобы дополнить, открой продукт в дневнике, нажми «Загрузить нутриенты» и сохрани.</div>${a.length?nutrientList(a,'за день'):'<div class="card">Пока нет данных</div>'}`}
+async function offEstonia(q){const j=await get(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&tagtype_0=countries&tag_contains_0=contains&tag_0=estonia&search_simple=1&action=process&json=1&page_size=25`);return(j.products||[]).map(off).filter(x=>x.k>0)}
+async function estonia(){const q=$('#q').value.trim();if(!q)return alert('Напиши название или марку, лучше по-эстонски');show([],'Ищу среди товаров Эстонии…');
+  try{const a=await offEstonia(q);show(a,a.length?'Продаётся в Эстонии (Open Food Facts), ккал на 100 г':'Не найдено. Отсканируй штрихкод или добавь вручную.')}catch(e){show([],'База сейчас не отвечает')}}
+async function match(i){const x=found[i],st=$('#st');st.textContent='Ищу в базе…';
+  try{const a=await offEstonia(x.q||x.n);if(!a.length){st.textContent='«'+(x.q||x.n)+'»: в базе не найдено';return}
+    const hit=a.find(h=>confirm('Это он?\n'+h.n+'\n'+h.k+' ккал на 100 г'));if(hit){found[i]={...hit,g:x.g,img:x.img};render()}else st.textContent='Оставил оценку ИИ'}catch(e){st.textContent='База сейчас не отвечает'}}
+async function usdaFind(q,size=15){const j=await get(`https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(S.cfg.usda||'DEMO_KEY')}&query=${encodeURIComponent(q)}&dataType=${encodeURIComponent('SR Legacy,Foundation')}&pageSize=${size}`);
+  if(!j.foods)throw Error('usda');return j.foods.map(food=>{const o={n:food.description,en:food.description,k:0,p:0,f:0,c:0,x:{}};
+    for(const m of food.foodNutrients||[]){const v=m.value,n=m.nutrientName;if(v==null)continue;
+      if(n.startsWith('Energy')){if(m.unitName==='KCAL'&&!o.k)o.k=r(v)}else if(n==='Protein')o.p=v;else if(n==='Total lipid (fat)')o.f=v;else if(n==='Carbohydrate, by difference')o.c=v;else o.x[RU[n]||n]=[v,UNIT[m.unitName]||m.unitName.toLowerCase()]}
+    return o})}
+async function english(name){if(EN[name])return EN[name];if(/^[\x20-\x7e]+$/.test(name))return name;
+  if(S.cfg.gemini)return(await ai([{text:'Translate this food name into a short English USDA search query. Reply with the query only: '+name}])).trim();
+  return prompt('Название по-английски для поиска в USDA')}
+async function usda(){const q=$('#q').value.trim();if(!q)return alert('Напиши название');show([],'Ищу в USDA…');
+  try{const en=await english(q);if(!en)return showList();const a=await usdaFind(en);show(a,a.length?'USDA, ккал на 100 г':'Ничего не найдено')}catch(e){if(e.message==='ai-consent-denied')return show([],aiError(e));show([],'USDA не ответила. Добавь свой ключ в разделе «Ещё» или повтори позже.')}}
+let picks=null;
+function usdaPick(){return `<h1>Выбери совпадение USDA</h1>${picks.hits.map((h,i)=>`<div class="item row" onclick="useHit(${i})"><div class="raw" style="flex:1">${esc(h.n)}</div><b>${h.k}</b></div>`).join('')}`}
+function useHit(i){const{c,hits}=picks,x={...c.x,x:hits[i].x};stack.pop();stack.pop();open_(()=>amount(x,c.mode==='edit'?x.g:100,c.mode,c.j))}
+async function loadNutrients(){const c=current;try{const en=c.x.en||await english(c.x.n);if(!en)return;const hits=await usdaFind(en,10);
+    if(!hits.length)return alert('В USDA не нашлось');picks={c,hits};open_(usdaPick)}catch(e){alert(e.message==='ai-consent-denied'?aiError(e):'Не получилось загрузить нутриенты')}}
+async function ai(parts,system,json){const key=S.cfg.gemini;if(!key)throw Error('nokey');
+  if(!S.cfg.aiConsent){
+    const msg=isET()?'Gemini päringud saadetakse Google’i serveritesse. See võib hõlmata sinu saadetud fotosid, teksti ja päeviku kokkuvõtet. Kas lubad pilvepõhist AI-töötlust?':!isRU()?'Gemini requests are sent to Google servers and may include photos, text, and a summary of your diary. Allow cloud AI processing?':'Запросы Gemini отправляются на серверы Google. Это может включать выбранные фотографии, текст и сводку дневника. Разрешить облачную обработку ИИ?';
+    if(!confirm(msg))throw Error('ai-consent-denied');S.cfg.aiConsent=true;save();
+  }
+  let last;
+  const models=[...new Set([S.cfg.model||'gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-flash-latest'])];
+  const body=JSON.stringify({contents:Array.isArray(parts[0]?.parts)?parts:[{role:'user',parts:!isRU()&&json?[...parts,{text:'Поля n пиши на '+(isET()?'эстонском':'английском')+' языке.'}]:parts}],systemInstruction:system?{parts:[{text:system}]}:undefined,generationConfig:json?{responseMimeType:'application/json'}:undefined});
+  for(let round=0;round<2;round++){
+    for(const model of models){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+      try{const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body});
+        const j=await res.json();
+        if(!res.ok){last=Error(j.error?.message||String(res.status));last.fatal=![404,429,500,502,503,504].includes(res.status);throw last}
+        return j.candidates[0].content.parts.map(p=>p.text||'').join('')}
+      catch(e){last=e;if(e.fatal)throw e}finally{clearTimeout(t)}}
+    if(!round)await new Promise(ok=>setTimeout(ok,3000))}
+  throw last}
+const aiError=e=>e.message==='nokey'?'Нужен ключ Gemini: «Ещё» → «Ключи ИИ и USDA»':e.message==='ai-consent-denied'?'Облачная обработка ИИ не разрешена':'ИИ не ответил: '+e.message;
+function keys(){return `<h1>Ключи</h1><div class="card m">Ключ Gemini бесплатно выдаётся на aistudio.google.com. Фото, фразы и данные дневника для тренера отправляются в Google. Ключи хранятся только на телефоне и не попадают в копию данных.</div>
+  <div class="item">Разрешение облачного ИИ: ${S.cfg.aiConsent?'включено':'не выдано'} <button onclick="revokeAiConsent()">Отозвать</button></div><label>Ключ Gemini</label><input id="kg" type="password" value="${esc(S.cfg.gemini||'')}"><label>Модель</label><input id="km" value="${esc(S.cfg.model||'gemini-3.8-flash')}"><label>Ключ USDA (необязательно, fdc.nal.usda.gov)</label><input id="ku" type="password" value="${esc(S.cfg.usda||'')}"><button class="p" onclick="saveKeys()">Сохранить</button>`}
+function revokeAiConsent(){S.cfg.aiConsent=false;save();render()}
+function saveKeys(){S.cfg={...S.cfg,lang:S.cfg.lang,gemini:$('#kg').value.trim(),model:$('#km').value.trim(),usda:$('#ku').value.trim()};save();goBack()}
+let found=[],busy=false;
+const ASK='Определи еду. Верни только JSON-массив объектов {"n":название по-русски,"en":название по-английски для базы USDA,"g":оценка веса порции в граммах,"k":ккал на 100 г,"p":белки,"f":жиры,"c":углеводы на 100 г,"q":марка и название на упаковке для поиска в базе, для домашнего блюда пустая строка}. Пользователь в Эстонии: учитывай местные блюда (leib, kama, kohuke, verivorst, mulgikapsad, kiluvõileib) и марки; читай надписи на эстонском. Если на упаковке видна таблица пищевой ценности, бери цифры из неё. Если еды нет, верни [].';
+function aiAdd(){return `<h1>Фото еды</h1><video id="cam" muted playsinline style="display:none"></video><button class="p" style="width:100%" onclick="startCam()">Включить камеру</button><button style="width:100%;margin-top:8px" onclick="snap()">Сделать снимок</button><label style="margin-top:10px">или выбрать из галереи</label><input type="file" accept="image/*" onchange="fromFile(this.files[0]);this.value=''"><div class="m" id="st"></div>`}
+let camStream=null;
+async function startCam(){try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#cam');v.srcObject=camStream;v.style.display='';await v.play()}catch(e){$('#st').textContent='Камера недоступна'}}
+function thumb(b64){return new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),m=Math.min(i.width,i.height);c.width=c.height=96;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,96,96);ok(c.toDataURL('image/jpeg',.6))};i.onerror=()=>ok(undefined);i.src='data:image/jpeg;base64,'+b64})}
+function pruneThumbs(){const old=shift(iso(new Date()),-60);Object.keys(S.days).forEach(k=>{if(k<old)S.days[k].food.forEach(x=>delete x.img)})}
+function shrink(src,w,h){const s=Math.min(1,1024/Math.max(w,h)),c=document.createElement('canvas');c.width=r(w*s);c.height=r(h*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85).split(',')[1]}
+function snap(){const v=$('#cam');if(!v.videoWidth)return alert('Сначала включи камеру');const d=shrink(v,v.videoWidth,v.videoHeight);stopScan();byBarcode('data:image/jpeg;base64,'+d,d)}
+function fromFile(file){if(!file)return;const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const d=shrink(img,img.width,img.height);byBarcode(url,d)};img.src=url}
+async function byBarcode(url,d){const st=$('#st');if(st)st.textContent='Смотрю, есть ли штрихкод…';
+  try{const code=(await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(url)).getText();
+    if(/^\d{8,14}$/.test(code)){const j=await get(`https://world.openfoodfacts.org/api/v2/product/${code}.json`);if(j.product){const hit=off(j.product);if(hit.k>0){results=[hit];goBack();pick(0);return}}}}catch(e){}
+  recognize([{inlineData:{mimeType:'image/jpeg',data:d}},{text:ASK}])}
+async function recognize(parts){if(busy)return;busy=true;const note=t=>{const s=$('#st')||$('#res');if(s)s.textContent=t};note('ИИ распознаёт…');
+  try{const a=JSON.parse(await ai(parts,null,true));found=a.filter(x=>x&&x.n).map(x=>({n:String(x.n),en:String(x.en||''),g:num(x.g)||100,q:String(x.q||''),k:r(num(x.k)),p:num(x.p),f:num(x.f),c:num(x.c)}));
+    const shot=parts[0]?.inlineData?.data;if(found.length&&shot)found[0].img=await thumb(shot);
+    if(!found.length)note('Еда не распознана');else open_(confirmFood)}catch(e){note(aiError(e))}busy=false}
+function confirmFood(){return `<h1>Проверь</h1><div class="m">Это оценка ИИ, вес и калории могут быть неточными.</div><div class="m" id="st"></div>${found.map((x,i)=>`<div class="card"><div class="row"><b>${esc(x.n)}</b><button class="x" onclick="found.splice(${i},1);render()">✕</button></div><div class="m">${x.k} ккал на 100 г</div>${x.q?`<button onclick="match(${i})">Найти «${esc(x.q)}» в базе</button>`:''}<label>Граммы</label><input inputmode="decimal" value="${x.g}" oninput="found[${i}].g=num(this.value)"></div>`).join('')}<button class="p" style="width:100%" onclick="addFound()">Добавить</button>`}
+function addFound(){const a=found.filter(x=>x.g>0).map(x=>({...x,meal}));if(!a.length)return;if(draft){draft.items.push(...a);stack=[];tab='more';open_(recipeForm);return}edit().food.push(...a);save();stack=[];tab='diary';render()}
+function voice(){if(window.Android)Android.voice({et:'et-EE',en:'en-US'}[LANG()]||'ru-RU');else{const t=prompt('Что съели?');if(t)onVoice(t)}}
+function onVoice(t){if(S.cfg.gemini)return recognize([{text:ASK+' Фраза пользователя: '+t}]);const q=$('#q');if(q){q.value=t;showList()}}
+const RULES='Ты спокойный помощник по питанию в приложении-дневнике. Отвечай по-русски, коротко и по делу, без разметки. Опирайся на данные дневника. Не предлагай норму ниже 1500 ккал для мужчин и 1200 для женщин, голодание, очищения и быстрые диеты. Не ставь диагнозы; при болезнях, беременности, лекарствах или признаках расстройства пищевого поведения мягко направь к врачу.';
+function context(){const d=[...Array(7)].map((_,i)=>shift(iso(new Date()),i-6)).filter(k=>S.days[k]).map(k=>{const t=sum(day(k).food);return `${k}: ${r(t.k)} ккал, Б${r(t.p)} Ж${r(t.f)} У${r(t.c)}, вода ${day(k).water}; ${day(k).food.map(e=>e.n).join(', ')}`});
+  const g=goals(),P=S.profile;return `Пол ${P.sex}, возраст ${P.age}, рост ${P.height}, вес ${lastWeight()}, цель ${P.goal}. Норма ${g.k} ккал, Б${g.p} Ж${g.f} У${g.c}.\n${d.join('\n')}`}
+function coach(){return `<h1>ИИ-тренер</h1>${S.chat.length?'':'<div class="card m">Спроси про свой рацион: чего не хватает, что приготовить на ужин.</div>'}${S.chat.map(m=>`<div class="card raw" style="white-space:pre-wrap"><div class="m">${m.me?'Ты':'Тренер'}</div>${esc(m.t)}</div>`).join('')}<div id="st" class="m">${busy?'Думаю…':''}</div><textarea id="msg" rows="3" placeholder="Вопрос"></textarea><button class="p" onclick="send()">Отправить</button> <button onclick="S.chat=[];save();render()">Очистить</button>`}
+async function send(){const t=$('#msg').value.trim();if(!t||busy)return;if(!S.cfg.gemini)return alert(aiError(Error('nokey')));busy=true;S.chat.push({me:1,t});render();
+  try{const hist=S.chat.slice(-9);while(hist.length&&!hist[0].me)hist.shift();const a=await ai(hist.map(m=>({role:m.me?'user':'model',parts:[{text:m.t}]})),RULES+(isRU()?'':' Отвечай только на '+(isET()?'эстонском':'английском')+' языке.')+'\n'+context());S.chat.push({t:a})}catch(e){S.chat.push({t:aiError(e)})}
+  busy=false;S.chat=S.chat.slice(-30);save();render()}
+function syncHealth(){if(window.Android)Android.health();else alert('Доступно только в приложении')}
+function onHealth(kind,v){const today=iso(new Date()),d=S.days[today]||(S.days[today]={food:[],sport:[],water:0});
+  if(v===null){if(kind==='steps')alert('Нет доступа к Health Connect. Разреши чтение в настройках телефона.');return}
+  if(v<0)return;if(kind==='steps')d.steps=r(v);if(kind==='weight')S.weights[today]=Math.round(v*10)/10;
+  if(kind==='kcal'){d.sport=d.sport.filter(x=>!x.watch);if(v>=1)d.sport.push({n:'С часов (активные ккал)',min:0,k:r(v),watch:1})}
+  save();if(!stack.length)render()}
+// Русский интерфейс является исходным; эстонский накладывается на готовый экран.
+const ET_TEXT=`Дневник=Päevik|Тренер=Treener|Отчёты=Aruanded|Цели=Eesmärgid|Ещё=Veel|Сегодня=Täna|ккал осталось=kcal jäänud|Белки=Valgud|Жиры=Rasvad|Углеводы=Süsivesikud|Завтрак=Hommikusöök|Обед=Lõunasöök|Ужин=Õhtusöök|Перекусы=Vahepalad|Вода=Vesi|Часы=Nutikell|Синхронизировать=Sünkrooni|Все нутриенты за день=Päeva kõik toitained|Активность=Liikumine|Скопировать еду за предыдущий день=Kopeeri eelmise päeva toit|Поиск продукта=Otsi toitu|Искать в интернете=Otsi internetist|Штрихкод=Triipkood|+ Свой=+ Oma|📷 Фото=📷 Foto|🎤 Голос=🎤 Hääl|🇪🇪 Эстония=🇪🇪 Eesti|Ингредиент=Koostisosa|ккал на 100 г=kcal 100 g kohta|Ничего не найдено. Попробуй поиск в интернете.=Midagi ei leitud. Proovi internetiotsingut.|Ничего не найдено=Midagi ei leitud|Ищу…=Otsin…|Напиши название=Kirjuta nimetus|Поиск в интернете сейчас недоступен. Добавь продукт вручную.=Internetiotsing pole praegu saadaval. Lisa toode käsitsi.|Open Food Facts, ккал на 100 г=Open Food Facts, kcal 100 g kohta|Наведи камеру на код=Suuna kaamera koodile|или введи цифры=või sisesta numbrid|Найти=Otsi|Этого кода нет в базе. Добавь продукт вручную.=Seda koodi andmebaasis pole. Lisa toode käsitsi.|Нет связи с базой=Andmebaasiga pole ühendust|Камера недоступна. Введи цифры вручную.=Kaamera pole saadaval. Sisesta numbrid käsitsi.|Вес порции, г=Portsjoni kaal, g|Добавить=Lisa|Сохранить=Salvesta|Укажи вес=Sisesta kaal|Загрузить нутриенты (USDA)=Laadi toitained (USDA)|на 100 г=100 g kohta|за день=päeva jooksul|Свой продукт=Oma toode|Название=Nimetus|Ккал на 100 г=Kcal 100 g kohta|Белки, г=Valgud, g|Жиры, г=Rasvad, g|Углеводы, г=Süsivesikud, g|Нужно название=Nimetus on vajalik|Рецепт=Retsept|+ Ингредиент=+ Koostisosa|Вес готового блюда, г (пусто = сумма ингредиентов)=Valmis roa kaal, g (tühi = koostisosade summa)|Нужны название и ингредиенты=Vaja on nimetust ja koostisosi|Вид=Liik|Минуты=Minutid|Ходьба=Kõndimine|Быстрая ходьба=Kiirkõnd|Бег=Jooksmine|Велосипед=Rattasõit|Плавание=Ujumine|Силовая тренировка=Jõutreening|Йога=Jooga|Танцы=Tantsimine|Лыжи=Suusatamine|Уборка=Koristamine|Работа в саду=Aiatöö|С часов (активные ккал)=Nutikellalt (aktiivsed kcal)|не добавляй ту же тренировку вручную=ära lisa sama trenni käsitsi|Вес=Kaal|График появится после двух записей=Graafik ilmub pärast kaht sissekannet|Вес сегодня, кг=Tänane kaal, kg|Записать=Salvesta|7 дней=7 päeva|30 дней=30 päeva|Калории по дням=Kalorid päevade kaupa|Ккал в среднем=Keskmine kcal|Проверь вес=Kontrolli kaalu|Профиль и цели=Profiil ja eesmärgid|Пол=Sugu|Мужской=Mees|Женский=Naine|Возраст=Vanus|Рост, см=Pikkus, cm|Вес, кг=Kaal, kg|Сидячая=Istuv|Лёгкая=Kerge|Средняя=Mõõdukas|Высокая=Kõrge|Цель=Eesmärk|Снизить вес=Langetada kaalu|Держать вес=Hoida kaalu|Набрать вес=Tõsta kaalu|Темп, кг в неделю=Tempo, kg nädalas|Белки %=Valgud %|Жиры %=Rasvad %|Углеводы %=Süsivesikud %|Своя норма ккал (необязательно)=Oma kcal norm (valikuline)|Расчёт норм рассчитан на взрослых от 18 лет=Normide arvutus on mõeldud täiskasvanutele alates 18 aastast|Проверь возраст, рост и вес=Kontrolli vanust, pikkust ja kaalu|Белки, жиры и углеводы должны давать 100%=Valgud, rasvad ja süsivesikud peavad kokku andma 100%|При таком весе снижать его не стоит. Выбери другую цель.=Sellise kaalu juures pole langetamine soovitatav. Vali teine eesmärk.|Новый рецепт=Uus retsept|Новый продукт=Uus toode|Ключи ИИ и USDA=AI ja USDA võtmed|Сохранить копию данных=Salvesta andmete koopia|Восстановить из копии=Taasta koopiast|Восстановление=Taastamine|Вставь текст копии=Kleebi koopia tekst|Восстановить=Taasta|Заменить все текущие данные?=Kas asendada kõik praegused andmed?|Это не копия дневника=See pole päeviku koopia|За предыдущий день записей нет=Eelmisel päeval sissekanded puuduvad|Нутриенты=Toitained|Пока нет данных=Andmeid veel pole|Ищу в USDA…=Otsin USDA-st…|USDA, ккал на 100 г=USDA, kcal 100 g kohta|USDA не ответила. Добавь свой ключ в разделе «Ещё» или повтори позже.=USDA ei vastanud. Lisa menüüs «Veel» oma võti või proovi hiljem.|Название по-английски для поиска в USDA=Ingliskeelne nimetus USDA otsinguks|В USDA не нашлось=USDA-st ei leitud|Не получилось загрузить нутриенты=Toitaineid ei õnnestunud laadida|Ключи=Võtmed|Ключ Gemini бесплатно выдаётся на aistudio.google.com. Фото, фразы и данные дневника для тренера отправляются в Google. Ключи хранятся только на телефоне и не попадают в копию данных.=Gemini võtme saab tasuta aadressilt aistudio.google.com. Fotod, fraasid ja treeneri jaoks päeviku andmed saadetakse Google'ile. Võtmeid hoitakse ainult telefonis ja need ei lähe andmete koopiasse.|Ключ Gemini=Gemini võti|Модель=Mudel|Ключ USDA (необязательно, fdc.nal.usda.gov)=USDA võti (valikuline, fdc.nal.usda.gov)|Фото еды=Toidu foto|Включить камеру=Lülita kaamera sisse|Сделать снимок=Tee pilt|или выбрать из галереи=või vali galeriist|Камера недоступна=Kaamera pole saadaval|Сначала включи камеру=Kõigepealt lülita kaamera sisse|Смотрю, есть ли штрихкод…=Otsin triipkoodi…|ИИ распознаёт…=AI tuvastab…|Еда не распознана=Toitu ei tuvastatud|Проверь=Kontrolli|Это оценка ИИ, вес и калории могут быть неточными.=See on AI hinnang, kaal ja kalorid võivad olla ebatäpsed.|Граммы=Grammid|Ищу в базе…=Otsin andmebaasist…|Оставил оценку ИИ=Jäi AI hinnang|База сейчас не отвечает=Andmebaas ei vasta praegu|Напиши название или марку, лучше по-эстонски=Kirjuta nimetus või bränd, soovitatavalt eesti keeles|Ищу среди товаров Эстонии…=Otsin Eesti toodete seast…|Продаётся в Эстонии (Open Food Facts), ккал на 100 г=Müügil Eestis (Open Food Facts), kcal 100 g kohta|Не найдено. Отсканируй штрихкод или добавь вручную.=Ei leitud. Skaneeri triipkood või lisa käsitsi.|ИИ-тренер=AI treener|Спроси про свой рацион: чего не хватает, что приготовить на ужин.=Küsi oma toitumise kohta: mida on puudu, mida õhtusöögiks teha.|Ты=Sina|Думаю…=Mõtlen…|Вопрос=Küsimus|Отправить=Saada|Очистить=Tühjenda|Доступно только в приложении=Saadaval ainult rakenduses|Нет доступа к Health Connect. Разреши чтение в настройках телефона.=Health Connecti ligipääs puudub. Luba lugemine telefoni seadetes.|Нужен Android 14 или новее=Vaja on Android 14 või uuemat|На телефоне нет распознавания речи=Telefonis puudub kõnetuvastus|Нужен ключ Gemini: «Ещё» → «Ключи ИИ и USDA»=Vaja on Gemini võtit: «Veel» → «AI ja USDA võtmed»|Без названия=Nimetu|Что съели?=Mida sõid?|Клетчатка=Kiudained|Сахара=Suhkrud|Насыщенные жиры=Küllastunud rasvad|Соль=Sool|Кальций=Kaltsium|Железо=Raud|Магний=Magneesium|Фосфор=Fosfor|Калий=Kaalium|Натрий=Naatrium|Цинк=Tsink|Медь=Vask|Марганец=Mangaan|Селен=Seleen|Витамин A=A-vitamiin|Витамин C=C-vitamiin|Витамин D=D-vitamiin|Витамин E=E-vitamiin|Витамин K=K-vitamiin|B1 тиамин=B1 tiamiin|B2 рибофлавин=B2 riboflaviin|B3 ниацин=B3 niatsiin|Фолаты=Folaadid|Холин=Koliin|Холестерин=Kolesterool|Мононенасыщенные жиры=Monoküllastumata rasvad|Полиненасыщенные жиры=Polüküllastumata rasvad|Трансжиры=Transrasvad|Кофеин=Kofeiin|Алкоголь=Alkohol|Зола=Tuhk|Крахмал=Tärklis|Ретинол=Retinool|Бета-каротин=Beetakaroteen|Ликопин=Lükopeen|Триптофан=Trüptofaan|Лейцин=Leutsiin|Лизин=Lüsiin|г=g|мг=mg|мкг=µg|МЕ=RÜ`;
+// названия встроенных продуктов, в том же порядке, что в BASE
+const ET_FOOD=`Keedetud tatar|Keedetud valge riis|Kaerahelbepuder veega|Kuivad kaerahelbed|Keedetud makaronid|Keedetud odrakruubid|Keedukartul|Kartulipüree|Sai|Rukkileib|Keedetud kanafilee|Küpsetatud kanakoib|Kalkunifilee|Hautatud veiseliha|Praetud sealiha|Praetud veisehakkliha|Lihakotlet|Keedetud pelmeenid|Viinerid|Keeduvorst|Sink|Küpsetatud lõhe|Soolaheeringas|Keedetud tursk|Konserveeritud tuunikala|Kilu tomatikastmes|Kanamuna|Omlett|Piim 2,5%|Keefir 2,5%|Maitsestamata jogurt|Kreeka jogurt|Kohupiim 5%|Rasvavaba kohupiim|Hapukoor 20%|Kõva juust|Kohupiimakotletid|Või|Toiduõli|Majonees|Borš|Kapsasupp|Kananuudlisupp|Seljanka|Pilaff|Kartulisalat vorstiga (Olivier)|Vinegrett|Köögiviljasalat õliga|Pannkoogid|Kurk|Tomat|Valge peakapsas|Porgand|Sibul|Paprika|Keedetud brokoli|Konservoad|Keedetud läätsed|Õun|Banaan|Apelsin|Mandariin|Pirn|Viinamarjad|Maasikad|Arbuus|Rosinad|Kreeka pähklid|Mandlid|Maapähklid|Mesi|Suhkur|Piimašokolaad|Tume šokolaad|Küpsised|Koorejäätis|Pitsa|Suhkruta kohv|Suhkruta tee|Apelsinimahl|Koola|Hele õlu|Kuiv vein|Leib|Sepik|Kama|Kamajook|Mulgikapsad|Mulgipuder|Verivorst|Sült|Kiluvõileib|Vürtsikilu|Suitsumakrell|Heeringasalat|Kartulisalat|Hautatud hapukapsas|Peedisalat|Hernesupp|Frikadellisupp|Kalasupp|Mannavaht|Kissell|Kaneelisai|Vastlakukkel|Lihapirukas|Kohuke|Kohupiimakreem|Eesti keefir 2,5%|Hapupiim|Kali`.split('|');
+const ET=Object.fromEntries(ET_TEXT.split('|').map(x=>x.split('=')));
+BASE.forEach((x,i)=>ET[x.n]=ET_FOOD[i]);
+const ENG={'Дневник':'Diary','Тренер':'Coach','Отчёты':'Reports','Цели':'Goals','Ещё':'More','Сегодня':'Today','ккал осталось':'kcal left','Белки':'Protein','Жиры':'Fat','Углеводы':'Carbs','Завтрак':'Breakfast','Обед':'Lunch','Ужин':'Dinner','Перекусы':'Snacks','Вода':'Water','Часы':'Watch','Синхронизировать':'Sync','Все нутриенты за день':'All nutrients today','Активность':'Activity','Скопировать еду за предыдущий день':"Copy previous day's food",'Поиск продукта':'Search food','Искать в интернете':'Search online','Штрихкод':'Barcode','+ Свой':'+ Custom','📷 Фото':'📷 Photo','🎤 Голос':'🎤 Voice','🇪🇪 Эстония':'🇪🇪 Estonia','Ингредиент':'Ingredient','ккал на 100 г':'kcal per 100 g','Ничего не найдено. Попробуй поиск в интернете.':'Nothing found. Try searching online.','Ничего не найдено':'Nothing found','Ищу…':'Searching…','Напиши название':'Enter a name','Поиск в интернете сейчас недоступен. Добавь продукт вручную.':'Online search is unavailable. Add the food manually.','Open Food Facts, ккал на 100 г':'Open Food Facts, kcal per 100 g','Наведи камеру на код':'Point the camera at the code','или введи цифры':'or type the digits','Найти':'Find','Этого кода нет в базе. Добавь продукт вручную.':'This code is not in the database. Add the food manually.','Нет связи с базой':'Cannot reach the database','Камера недоступна. Введи цифры вручную.':'Camera unavailable. Type the digits.','Вес порции, г':'Portion weight, g','Добавить':'Add','Сохранить':'Save','Укажи вес':'Enter the weight','Загрузить нутриенты (USDA)':'Load nutrients (USDA)','на 100 г':'per 100 g','за день':'for the day','Свой продукт':'Custom food','Название':'Name','Ккал на 100 г':'Kcal per 100 g','Белки, г':'Protein, g','Жиры, г':'Fat, g','Углеводы, г':'Carbs, g','Нужно название':'A name is required','Рецепт':'Recipe','+ Ингредиент':'+ Ingredient','Вес готового блюда, г (пусто = сумма ингредиентов)':'Cooked weight, g (empty = sum of ingredients)','Нужны название и ингредиенты':'Name and ingredients are required','Вид':'Type','Минуты':'Minutes','Ходьба':'Walking','Быстрая ходьба':'Brisk walking','Бег':'Running','Велосипед':'Cycling','Плавание':'Swimming','Силовая тренировка':'Strength training','Йога':'Yoga','Танцы':'Dancing','Лыжи':'Skiing','Уборка':'Cleaning','Работа в саду':'Gardening','С часов (активные ккал)':'From watch (active kcal)','не добавляй ту же тренировку вручную':'do not add the same workout manually','Вес':'Weight','График появится после двух записей':'The chart appears after two entries','Вес сегодня, кг':'Weight today, kg','Записать':'Log','7 дней':'7 days','30 дней':'30 days','Калории по дням':'Calories by day','Ккал в среднем':'Average kcal','Проверь вес':'Check the weight','Профиль и цели':'Profile and goals','Пол':'Sex','Мужской':'Male','Женский':'Female','Возраст':'Age','Рост, см':'Height, cm','Вес, кг':'Weight, kg','Сидячая':'Sedentary','Лёгкая':'Light','Средняя':'Moderate','Высокая':'High','Цель':'Goal','Снизить вес':'Lose weight','Держать вес':'Maintain weight','Набрать вес':'Gain weight','Темп, кг в неделю':'Pace, kg per week','Белки %':'Protein %','Жиры %':'Fat %','Углеводы %':'Carbs %','Своя норма ккал (необязательно)':'Custom kcal target (optional)','Расчёт норм рассчитан на взрослых от 18 лет':'Targets are calculated for adults aged 18 and over','Проверь возраст, рост и вес':'Check age, height and weight','Белки, жиры и углеводы должны давать 100%':'Protein, fat and carbs must add up to 100%','При таком весе снижать его не стоит. Выбери другую цель.':'Losing weight is not advisable at this weight. Choose another goal.','Новый рецепт':'New recipe','Новый продукт':'New food','Ключи ИИ и USDA':'AI and USDA keys','Сохранить копию данных':'Back up data','Восстановить из копии':'Restore from backup','Восстановление':'Restore','Вставь текст копии':'Paste the backup text','Восстановить':'Restore','Заменить все текущие данные?':'Replace all current data?','Это не копия дневника':'This is not a diary backup','За предыдущий день записей нет':'No entries for the previous day','Нутриенты':'Nutrients','Пока нет данных':'No data yet','Ищу в USDA…':'Searching USDA…','USDA, ккал на 100 г':'USDA, kcal per 100 g','USDA не ответила. Добавь свой ключ в разделе «Ещё» или повтори позже.':'USDA did not respond. Add your key under More or try later.','Название по-английски для поиска в USDA':'English name for the USDA search','В USDA не нашлось':'Not found in USDA','Не получилось загрузить нутриенты':'Could not load nutrients','Ключи':'Keys','Ключ Gemini бесплатно выдаётся на aistudio.google.com. Фото, фразы и данные дневника для тренера отправляются в Google. Ключи хранятся только на телефоне и не попадают в копию данных.':'A Gemini key is free at aistudio.google.com. Photos, phrases and diary data for the coach are sent to Google. Keys stay on the phone and are not included in backups.','Ключ Gemini':'Gemini key','Модель':'Model','Ключ USDA (необязательно, fdc.nal.usda.gov)':'USDA key (optional, fdc.nal.usda.gov)','Фото еды':'Food photo','Включить камеру':'Turn on camera','Сделать снимок':'Take a picture','или выбрать из галереи':'or choose from gallery','Камера недоступна':'Camera unavailable','Сначала включи камеру':'Turn on the camera first','Смотрю, есть ли штрихкод…':'Looking for a barcode…','ИИ распознаёт…':'AI is recognising…','Еда не распознана':'No food recognised','Проверь':'Check','Это оценка ИИ, вес и калории могут быть неточными.':'This is an AI estimate; weight and calories may be inaccurate.','Граммы':'Grams','Ищу в базе…':'Searching the database…','Оставил оценку ИИ':'Kept the AI estimate','База сейчас не отвечает':'The database is not responding','Напиши название или марку, лучше по-эстонски':'Enter a name or brand, preferably in Estonian','Ищу среди товаров Эстонии…':'Searching Estonian products…','Продаётся в Эстонии (Open Food Facts), ккал на 100 г':'Sold in Estonia (Open Food Facts), kcal per 100 g','Не найдено. Отсканируй штрихкод или добавь вручную.':'Not found. Scan the barcode or add it manually.','ИИ-тренер':'AI coach','Спроси про свой рацион: чего не хватает, что приготовить на ужин.':'Ask about your diet: what is missing, what to cook for dinner.','Ты':'You','Думаю…':'Thinking…','Вопрос':'Question','Отправить':'Send','Очистить':'Clear','Доступно только в приложении':'Available only in the app','Нет доступа к Health Connect. Разреши чтение в настройках телефона.':'No access to Health Connect. Allow reading in phone settings.','Нужен Android 14 или новее':'Android 14 or newer is required','На телефоне нет распознавания речи':'This phone has no speech recognition','Нужен ключ Gemini: «Ещё» → «Ключи ИИ и USDA»':'A Gemini key is needed: More → AI and USDA keys','Без названия':'Unnamed','Что съели?':'What did you eat?','Клетчатка':'Fibre','Сахара':'Sugars','Насыщенные жиры':'Saturated fat','Соль':'Salt','Кальций':'Calcium','Железо':'Iron','Магний':'Magnesium','Фосфор':'Phosphorus','Калий':'Potassium','Натрий':'Sodium','Цинк':'Zinc','Медь':'Copper','Марганец':'Manganese','Селен':'Selenium','Витамин A':'Vitamin A','Витамин C':'Vitamin C','Витамин D':'Vitamin D','Витамин E':'Vitamin E','Витамин K':'Vitamin K','B1 тиамин':'B1 thiamine','B2 рибофлавин':'B2 riboflavin','B3 ниацин':'B3 niacin','Фолаты':'Folate','Холин':'Choline','Холестерин':'Cholesterol','Мононенасыщенные жиры':'Monounsaturated fat','Полиненасыщенные жиры':'Polyunsaturated fat','Трансжиры':'Trans fat','Кофеин':'Caffeine','Алкоголь':'Alcohol','Зола':'Ash','Крахмал':'Starch','Ретинол':'Retinol','Бета-каротин':'Beta-carotene','Ликопин':'Lycopene','Триптофан':'Tryptophan','Лейцин':'Leucine','Лизин':'Lysine','г':'g','мг':'mg','мкг':'µg','МЕ':'IU',
+'Желаемый вес, кг':'Target weight, kg','Желаемый вес слишком низкий для твоего роста':'The target weight is too low for your height','Проверь желаемый вес':'Check the target weight','Для снижения желаемый вес должен быть меньше текущего':'To lose weight the target must be below your current weight','Для набора желаемый вес должен быть больше текущего':'To gain weight the target must be above your current weight','Цель по весу достигнута':'Weight goal reached','Поменяй цель на «Держать вес».':'Change the goal to Maintain weight.',
+'Лекарства и витамины':'Medicines and vitamins','💊 Лекарства и витамины':'💊 Medicines and vitamins','Добавь то, что принимаешь каждый день':'Add what you take every day','Дозировка (как назначено)':'Dose (as prescribed)','Время напоминания (необязательно)':'Reminder time (optional)','Принимай лекарства по назначению врача. Приложение не проверяет дозы и совместимость.':'Take medicines as your doctor prescribed. The app does not check doses or interactions.','Список пуст':'The list is empty','Удалить из списка?':'Remove from the list?','Напоминания':'Reminders','Напоминать о записи еды':'Remind me to log meals','Если еда уже записана, напоминание не придёт. Телефон может задержать его на несколько минут.':'No reminder comes if the meal is already logged. The phone may delay it by a few minutes.','Не забудь записать еду в дневник':'Remember to log what you ate','Справка':'Help','Отключить напоминания':'Turn off reminders'};
+const ENG_FOOD=`Buckwheat, cooked|White rice, cooked|Oatmeal with water|Rolled oats, dry|Pasta, cooked|Pearl barley, cooked|Boiled potatoes|Mashed potatoes|White bread|Dark rye bread|Chicken breast, cooked|Roast chicken thigh|Turkey fillet|Stewed beef|Fried pork|Fried ground beef|Meat patty|Boiled dumplings|Frankfurters|Boiled sausage|Ham|Baked salmon|Salted herring|Boiled cod|Canned tuna|Sprats in tomato sauce|Egg|Omelette|Milk 2.5%|Kefir 2.5%|Plain yogurt|Greek yogurt|Curd cheese 5%|Fat-free curd cheese|Sour cream 20%|Hard cheese|Curd pancakes|Butter|Vegetable oil|Mayonnaise|Borscht|Cabbage soup|Chicken noodle soup|Solyanka soup|Pilaf|Russian potato salad|Vinaigrette salad|Vegetable salad with oil|Pancakes|Cucumber|Tomato|White cabbage|Carrot|Onion|Sweet pepper|Cooked broccoli|Canned beans|Cooked lentils|Apple|Banana|Orange|Mandarin|Pear|Grapes|Strawberries|Watermelon|Raisins|Walnuts|Almonds|Peanuts|Honey|Sugar|Milk chocolate|Dark chocolate|Biscuits|Ice cream|Pizza|Black coffee|Tea without sugar|Orange juice|Cola|Light beer|Dry wine|Black bread (leib)|Sepik bread|Kama flour|Kama with kefir|Mulgikapsad|Mulgipuder|Blood sausage (verivorst)|Meat jelly (sült)|Sprat sandwich|Spiced sprats|Smoked mackerel|Herring salad|Potato salad|Stewed sauerkraut|Beetroot salad|Pea soup with smoked meat|Meatball soup|Fish soup|Semolina mousse|Berry kissel|Cinnamon bun|Cream bun (vastlakukkel)|Meat pie|Curd snack (kohuke)|Curd cream|Estonian kefir 2.5%|Sour milk|Kvass`.split('|');
+const PAT_EN=[[/^из (\d+) стаканов по 250 мл$/,'of $1 glasses, 250 ml each'],[/^(-?[\d.]+) (мг|мкг|МЕ|г)$/,(m,v,u)=>v+' '+ENG[u]],[/^До цели ([\d.]+) кг$/,'$1 kg to go'],[/^цель ([\d.]+) кг$/,'goal $1 kg'],[/^Около (\d+) недель при темпе ([\d.]+) кг в неделю$/,'About $1 weeks at $2 kg per week'],
+[/^Цель (\d+)$/,'Goal $1'],[/^Еда (\d+)$/,'Food $1'],[/^Спорт (\d+)$/,'Exercise $1'],[/^(\d+) ккал$/,'$1 kcal'],[/^ккал$/,'kcal'],[/^\/ (\d+) г$/,'/ $1 g'],[/^\/ (\d+)$/,'/ $1'],[/^(\d+) из (\d+) стаканов по 250 мл$/,'$1 of $2 glasses (250 ml)'],[/^(\d+) шагов$/,'$1 steps'],[/^(\d+) мин$/,'$1 min'],[/^Б ([\d.]+) · Ж ([\d.]+) · У ([\d.]+)$/,'P $1 · F $2 · C $3'],
+[/^(\d+) ккал · Б ([\d.]+) · Ж ([\d.]+) · У ([\d.]+) на 100 г$/,'$1 kcal · P $2 · F $3 · C $4 per 100 g'],[/^Всего (\d+) ккал$/,'Total $1 kcal'],[/^(.+), (\d+) г$/,(m,n,g)=>(ENG[n]||n)+', '+g+' g'],[/^мин ([\d.]+) · макс ([\d.]+)$/,'min $1 · max $2'],[/^ИМТ ([\d.]+)$/,'BMI $1'],[/^Дней с записями: (\d+)$/,'Days logged: $1'],[/^Нутриенты: (\d+)$/,'Nutrients: $1'],
+[/^Твой расход около (\d+) ккал в день, цель (\d+)\. Расчёт приблизительный и не заменяет врача\.$/,'You burn about $1 kcal a day, target $2. This is an estimate and does not replace a doctor.'],
+[/^Подробные данные есть у (\d+) из (\d+) записей[\s\S]*$/,'Detailed data exists for $1 of $2 entries, so totals may be low. To fill the gaps, open a food in the diary, tap “Load nutrients” and save.'],
+[/^Норма ниже (\d+) ккал только под наблюдением врача$/,'Below $1 kcal only under medical supervision'],[/^(\d+) ккал на 100 г$/,'$1 kcal per 100 g'],[/^Найти «(.+)» в базе$/,'Find “$1” in the database'],[/^«(.+)»: в базе не найдено$/,'“$1”: not found in the database'],[/^Это он\?\n([\s\S]+)\n(\d+) ккал на 100 г$/,'Is this it?\n$1\n$2 kcal per 100 g'],[/^Взять нутриенты от «(.+)»\?$/,'Use nutrients from “$1”?'],[/^Ищу (\d+)…$/,'Looking up $1…'],[/^ИИ не ответил: (.+)$/,'AI did not respond: $1'],[/^Не удалось сохранить: память переполнена$/,'Could not save: storage is full']];
+for(const[ru,et,en]of [["Выбери совпадение USDA", "Vali USDA vaste", "Choose the USDA match"], ["Файл копии", "Koopiafail", "Backup file"], ["или текст копии", "või koopia tekst", "or backup text"], ["Не удалось прочитать файл", "Faili ei saanud lugeda", "Could not read the file"], ["Копия сохранена", "Koopia salvestatud", "Backup saved"], ["Не удалось сохранить файл", "Faili salvestamine ebaõnnestus", "Could not save the file"], ["Это не поддерживаемая копия дневника", "See ei ole toetatud päeviku koopia", "This is not a supported diary backup"], ["Облачная обработка ИИ не разрешена", "Pilvepõhine AI-töötlus pole lubatud", "Cloud AI processing is not allowed"], ["Разрешение облачного ИИ: включено", "Pilve-AI luba: antud", "Cloud AI permission: granted"], ["Разрешение облачного ИИ: не выдано", "Pilve-AI luba: puudub", "Cloud AI permission: not granted"], ["Отозвать", "Võta tagasi", "Revoke"]]){ET[ru]=et;ENG[ru]=en}
+for(const[ru,et,en]of [["Хрю! Это запись за другой день.", "Röhh! See on teise päeva kirje.", "Oink! This is another day."], ["Хрю! Не забудь записать завтрак.", "Röhh! Ära unusta hommikusööki kirja panna.", "Oink! Don’t forget to log breakfast."], ["Хрю! Не забудь записать обед.", "Röhh! Ära unusta lõunasööki kirja panna.", "Oink! Don’t forget to log lunch."], ["Хрю! Не забудь записать ужин.", "Röhh! Ära unusta õhtusööki kirja panna.", "Oink! Don’t forget to log dinner."], ["Хрю! Всё записано честно, это уже хорошо.", "Röhh! Kõik on ausalt kirjas, see on juba hea.", "Oink! Everything is logged honestly, that is already good."], ["Хрю! Так держать!", "Röhh! Jätka samas vaimus!", "Oink! Keep it up!"], ["Хрю! Что сегодня вкусного?", "Röhh! Mis head täna on?", "Oink! What’s tasty today?"], ["Хрю! Не забудь записать, что съел", "Röhh! Ära unusta söödut kirja panna", "Oink! Remember to log what you ate"], ["шагов", "sammu", "steps"], ["из 8000 шагов", "8000 sammust", "of 8000 steps"], ["л", "l", "L"]]){ET[ru]=et;ENG[ru]=en}
+const LANG=()=>S.cfg.lang||'ru';
+const isET=()=>LANG()==='et',isRU=()=>LANG()==='ru';
+BASE.forEach((x,i)=>ENG[x.n]=ENG_FOOD[i]);
+const DICT=()=>isET()?ET:ENG;
+ET['Вес готового блюда, г (пусто = сумма ингредиентов)']='Valmis roa kaal, g (tühi = koostisosade summa)';
+Object.assign(ET,{'Желаемый вес, кг':'Soovitud kaal, kg','Желаемый вес слишком низкий для твоего роста':'Soovitud kaal on sinu pikkuse jaoks liiga väike','Проверь желаемый вес':'Kontrolli soovitud kaalu',
+  'Для снижения желаемый вес должен быть меньше текущего':'Langetamiseks peab soovitud kaal olema praegusest väiksem','Для набора желаемый вес должен быть больше текущего':'Tõstmiseks peab soovitud kaal olema praegusest suurem',
+  'Цель по весу достигнута':'Kaalueesmärk on saavutatud','Поменяй цель на «Держать вес».':'Muuda eesmärgiks «Hoida kaalu».'});
+const PAT=[[/^из (\d+) стаканов по 250 мл$/,'$1 klaasist (250 ml)'],[/^До цели ([\d.]+) кг$/,'Eesmärgini $1 kg'],[/^цель ([\d.]+) кг$/,'eesmärk $1 kg'],[/^Около (\d+) недель при темпе ([\d.]+) кг в неделю$/,'Umbes $1 nädalat tempoga $2 kg nädalas'],[/^(-?[\d.]+) (мг|мкг|МЕ|г)$/,(m,v,u)=>v+' '+ET[u]],[/^Цель (\d+)$/,'Eesmärk $1'],[/^Еда (\d+)$/,'Toit $1'],[/^Спорт (\d+)$/,'Liikumine $1'],[/^(\d+) ккал$/,'$1 kcal'],[/^ккал$/,'kcal'],[/^(-?[\d.]+) г$/,'$1 g'],[/^\/ (\d+) г$/,'/ $1 g'],[/^\/ (\d+)$/,'/ $1'],
+  [/^(\d+) из (\d+) стаканов по 250 мл$/,'$1 / $2 klaasi (250 ml)'],[/^(\d+) шагов$/,'$1 sammu'],[/^(\d+) мин$/,'$1 min'],[/^Б ([\d.]+) · Ж ([\d.]+) · У ([\d.]+)$/,'V $1 · R $2 · S $3'],
+  [/^(\d+) ккал · Б ([\d.]+) · Ж ([\d.]+) · У ([\d.]+) на 100 г$/,'$1 kcal · V $2 · R $3 · S $4, 100 g kohta'],[/^Всего (\d+) ккал$/,'Kokku $1 kcal'],[/^(.+), (\d+) г$/,'$1, $2 g'],
+  [/^мин ([\d.]+) · макс ([\d.]+)$/,'min $1 · max $2'],[/^ИМТ ([\d.]+)$/,'KMI $1'],[/^Дней с записями: (\d+)$/,'Sissekannetega päevi: $1'],[/^Нутриенты: (\d+)$/,'Toitaineid: $1'],
+  [/^Твой расход около (\d+) ккал в день, цель (\d+)\. Расчёт приблизительный и не заменяет врача\.$/,'Sinu kulu on umbes $1 kcal päevas, eesmärk $2. Arvutus on ligikaudne ega asenda arsti.'],
+  [/^Подробные данные есть у (\d+) из (\d+) записей[\s\S]*$/,'Üksikasjalikud andmed on $1 sissekandel $2-st, seega võivad summad olla väiksemad. Täiendamiseks ava toode päevikus, vajuta «Laadi toitained» ja salvesta.'],
+  [/^Норма ниже (\d+) ккал только под наблюдением врача$/,'Alla $1 kcal ainult arsti järelevalve all'],[/^(\d+) ккал на 100 г$/,'$1 kcal 100 g kohta'],[/^Найти «(.+)» в базе$/,'Otsi andmebaasist «$1»'],
+  [/^«(.+)»: в базе не найдено$/,'«$1»: andmebaasist ei leitud'],[/^Это он\?\n([\s\S]+)\n(\d+) ккал на 100 г$/,'Kas see?\n$1\n$2 kcal 100 g kohta'],[/^Взять нутриенты от «(.+)»\?$/,'Kas võtta toitained: «$1»?'],
+  [/^Ищу (\d+)…$/,'Otsin $1…'],[/^ИИ не ответил: (.+)$/,'AI ei vastanud: $1'],[/^Не удалось сохранить: память переполнена$/,'Salvestamine ebaõnnestus: mälu on täis']];
+function tr(t){if(isRU())return t;const k=t.trim();if(!k)return t;const D=DICT();let out=D[k];
+  if(out===undefined)for(const[re,to]of isET()?PAT:PAT_EN)if(re.test(k)){out=k.replace(re,to);if(re.source.startsWith('^(.+), '))out=out.replace(/^(.+?), /,(m,n)=>(ET[n]||n)+', ');break}
+  return out===undefined?t:t.replace(k,()=>out)}
+function localize(root){if(isRU()||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){if(n.parentElement.closest('.raw,textarea'))continue;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+  root.querySelectorAll('[placeholder]').forEach(e=>e.placeholder=tr(e.placeholder))}
+const watch=new MutationObserver(()=>{if(isRU())return;watch.disconnect();localize(view);localize($('#nav'));listen()});
+const listen=()=>[view,$('#nav')].forEach(e=>watch.observe(e,{childList:true,subtree:true,characterData:true}));
+listen();
+for(const f of['alert','confirm','prompt']){const orig=window[f].bind(window);window[f]=(m,...a)=>orig(tr(String(m)),...a)}
+function setLang(l){S.cfg.lang=l;save();document.documentElement.lang=l;render()}
+const langSwitch=()=>`<div class="row raw" style="margin-bottom:10px">${[['ru','Русский'],['et','Eesti'],['en','English']].map(([l,n])=>`<button style="flex:1" class="${(S.cfg.lang||'ru')===l?'p':''}" onclick="setLang('${l}')">${n}</button>`).join('')}</div>`;
+function targetCard(){const P=S.profile;if(!P||!P.target||P.goal==='keep')return '';
+  const now=lastWeight(),lose=P.goal==='lose',left=Math.round((lose?now-P.target:P.target-now)*10)/10,
+    total=Math.abs(P.weight-P.target),done=Math.max(0,Math.min(100,(total-left)/total*100||0));
+  if(left<=0)return `<div class="card"><h2>Цель по весу достигнута</h2><div class="m">Поменяй цель на «Держать вес».</div></div>`;
+  return `<div class="card"><div class="row"><h2>До цели ${left} кг</h2><span class="m">цель ${P.target} кг</span></div><div class="bar"><i style="width:${done}%"></i></div><div class="m">Около ${Math.ceil(left/P.rate)} недель при темпе ${P.rate} кг в неделю</div></div>`}
+
+const TIMES=['08:00','13:00','17:00'];
+const times=()=>S.times||TIMES;
+const remindOn=()=>S.remind!==false;
+const meds=()=>S.meds||[];
+const WD={ru:['по воскресеньям','по понедельникам','по вторникам','по средам','по четвергам','по пятницам','по субботам'],et:['pühapäeviti','esmaspäeviti','teisipäeviti','kolmapäeviti','neljapäeviti','reedeti','laupäeviti'],en:['on Sundays','on Mondays','on Tuesdays','on Wednesdays','on Thursdays','on Fridays','on Saturdays']};
+const WEEKLY={ru:'раз в неделю',et:'kord nädalas',en:'once a week'},DAILY={ru:'каждый день',et:'iga päev',en:'every day'},LAST={ru:'последний раз',et:'viimati',en:'last'};
+const isWeekly=m=>m.wd!=null;
+const lastTaken=id=>Object.keys(S.days).filter(d=>(S.days[d].meds||{})[id]).sort().at(-1);
+const medWhen=(m,l)=>isWeekly(m)?WEEKLY[l]+', '+WD[l][m.wd]:'';
+const medInfo=m=>{const l=LANG(),d=isWeekly(m)&&lastTaken(m.id);return [m.dose,medWhen(m,l),m.time,d&&LAST[l]+' '+d.split('-').reverse().slice(0,2).join('.')].filter(Boolean).join(' · ')};
+const freqSelect=(attrs,wd)=>`<select ${attrs}>${[null,1,2,3,4,5,6,0].map(v=>`<option class="raw" value="${v??''}" ${(wd??null)===v?'selected':''}>${v==null?DAILY[LANG()]:WEEKLY[LANG()]+', '+WD[LANG()][v]}</option>`).join('')}</select>`;
+function setFreq(i,v){const m={...meds()[i]};if(v==='')delete m.wd;else m.wd=Number(v);S.meds=meds().map((x,j)=>j===i?m:x);save();render()}
+let sent='';
+function onResume(){if(window.Android&&Android.takeOff&&Android.takeOff()){S.remind=false;sent='';save();if(!stack.length)render()}}
+function syncReminders(){if(!window.Android||!S.profile)return;const today=iso(new Date()),d=day(today),list=[];
+  if(remindOn())times().forEach((t,i)=>{if(t)list.push({id:i+1,time:t,title:tr(MEALS[i]),text:tr('Хрю! Не забудь записать, что съел'),open:1,off:tr('Отключить напоминания'),done:d.food.some(x=>x.meal===i)?today:''})});
+  meds().forEach(m=>{if(m.time)list.push({id:m.id,time:m.time,title:tr('Лекарства и витамины'),text:m.n+(m.dose?', '+m.dose:''),done:(d.meds||{})[m.id]?today:'',...(isWeekly(m)?{wd:m.wd}:{})})});
+  const json=JSON.stringify(list);if(json!==sent){sent=json;Android.reminders(json)}}
+function medsCard(){const a=meds(),done=day().meds||{};
+  return `<div class="card"><div class="row"><h2>💊 Лекарства и витамины</h2><button class="p" onclick="open_(medsScreen)">+</button></div>${a.map(m=>`<label class="item row check"><span class="raw" style="flex:1">${esc(m.n)}<span class="m"> ${esc(medInfo(m))}</span></span><input type="checkbox" ${done[m.id]?'checked':''} onchange="takeMed(${m.id},this.checked)"></label>`).join('')||'<div class="m">Добавь то, что принимаешь</div>'}</div>`}
+function takeMed(id,v){const d=edit();d.meds=d.meds||{};d.meds[id]=v;save();render()}
+function medsScreen(){return `<h1>Лекарства и витамины</h1><div class="card">${meds().map((m,i)=>`<div class="item row"><span class="raw" style="flex:1">${esc(m.n)}<span class="m"> ${esc([m.dose,m.time].filter(Boolean).join(' · '))}</span></span><button class="x" onclick="removeMed(${i})">✕</button></div>${freqSelect(`onchange="setFreq(${i},this.value)"`,m.wd)}`).join('')||'<div class="m">Список пуст</div>'}</div>
+  <label>Название</label><input id="mn"><label>Дозировка (как назначено)</label><input id="md"><label>Как часто</label>${freqSelect('id="mf"',null)}<label>Время напоминания (необязательно)</label><input id="mt" type="time"><button class="p" style="width:100%" onclick="addMed()">Добавить</button>
+  <div class="m" style="margin-top:10px">Принимай лекарства по назначению врача. Приложение не проверяет дозы и совместимость.</div>`}
+function addMed(){const n=$('#mn').value.trim();if(!n)return alert('Нужно название');const id=Math.max(100,...meds().map(m=>m.id))+1;const wd=$('#mf').value;S.meds=[...meds(),{id,n,dose:$('#md').value.trim(),time:$('#mt').value,...(wd===''?{}:{wd:Number(wd)})}];save();render()}
+function removeMed(i){if(!confirm('Удалить из списка?'))return;S.meds=meds().filter((x,j)=>j!==i);save();render()}
+function remindScreen(){return `<h1>Напоминания</h1><div class="card"><label class="row check"><span>Напоминать о записи еды</span><input id="ron" type="checkbox" ${remindOn()?'checked':''}></label></div>
+  ${['Завтрак','Обед','Ужин'].map((m,i)=>`<label>${m}</label><input id="t${i}" type="time" value="${times()[i]}">`).join('')}<button class="p" style="width:100%" onclick="saveTimes()">Сохранить</button>
+  <div class="m" style="margin-top:10px">Если еда уже записана, напоминание не придёт. Телефон может задержать его на несколько минут.</div>`}
+function saveTimes(){S.remind=$('#ron').checked;S.times=[0,1,2].map(i=>$('#t'+i).value);save();goBack()}
+const KEYURL='https://aistudio.google.com/api-keys';
+const HELP={ru:[['О программе','Личный дневник питания: калории, белки, жиры и углеводы, вода, вес и цель по весу, активность, нутриенты, лекарства и витамины. Еду можно найти по названию, штрихкоду, фото или голосом. Данные хранятся на телефоне, рекламы и подписки нет.'],
+ ['Как вставить ключ Google','1. Открой страницу по кнопке ниже и войди в свой аккаунт Google.\n2. Нажми «Create API key» и скопируй ключ.\n3. В приложении: «Ещё» → «Ключи ИИ и USDA».\n4. Вставь ключ в поле «Ключ Gemini» и нажми «Сохранить».\nНикому не отправляй ключ. На бесплатном тарифе Google может использовать отправленные фото и тексты для улучшения своих сервисов.'],
+ ['Если ИИ не отвечает','«High demand» означает, что модель перегружена: подожди немного и повтори. «Quota» или «limit» означает, что исчерпан лимит твоего проекта.'],
+ ['Как пользоваться','Записывай еду сразу после приёма. Нажми + у нужного приёма пищи и выбери продукт. Оценку по фото всегда проверяй, особенно вес порции. Вес тела записывай в «Отчётах».'],
+ ['Рекомендации','Ешь примерно в одно время: по умолчанию 08:00, 13:00 и 17:00. Время меняется в разделе «Напоминания». Пей воду в течение дня. Взвешивайся утром натощак, в одних и тех же условиях. Смотри на изменения за несколько недель, а не за один день. При болезнях и приёме лекарств обсуди диету с врачом.'],
+ ['Напоминания на Xiaomi и похожих','Если уведомления не приходят: настройки телефона → приложения → «Похрюша» → включи автозапуск и уведомления, в разделе батареи выбери «Без ограничений».']],
+ en:[['About','A personal food diary: calories, protein, fat and carbs, water, weight and target weight, activity, nutrients, medicines and vitamins. Find food by name, barcode, photo or voice. Data stays on the phone; no ads or subscription.'],
+ ['How to add a Google key','1. Open the page with the button below and sign in to your Google account.\n2. Tap “Create API key” and copy the key.\n3. In the app: More → AI and USDA keys.\n4. Paste it into “Gemini key” and tap Save.\nDo not share the key. On the free tier Google may use the photos and text you send to improve its services.'],
+ ['If the AI does not answer','“High demand” means the model is overloaded: wait a little and retry. “Quota” or “limit” means your project limit is used up.'],
+ ['How to use','Log food right after eating. Tap + next to the meal and pick a food. Always check photo estimates, especially the portion weight. Log body weight under Reports.'],
+ ['Recommendations','Eat at roughly the same times: 08:00, 13:00 and 17:00 by default; change them under Reminders. Drink water through the day. Weigh yourself in the morning before eating, in the same conditions. Judge progress over weeks, not one day. If you have a medical condition or take medicines, discuss your diet with a doctor.'],
+ ['Reminders on Xiaomi and similar phones','If notifications do not arrive: phone settings → apps → “Oinky” → allow autostart and notifications, and set battery to “No restrictions”. To show them on the lock screen, also allow lock screen notifications there.']],
+ et:[['Rakendusest','Isiklik toidupäevik: kalorid, valgud, rasvad ja süsivesikud, vesi, kaal ja kaalueesmärk, liikumine, toitained, ravimid ja vitamiinid. Toitu saab otsida nimetuse, triipkoodi, foto või hääle järgi. Andmed on telefonis, reklaame ja tellimust pole.'],
+ ['Kuidas lisada Google’i võti','1. Ava leht allolevast nupust ja logi oma Google’i kontole sisse.\n2. Vajuta «Create API key» ja kopeeri võti.\n3. Rakenduses: «Veel» → «AI ja USDA võtmed».\n4. Kleebi võti väljale «Gemini võti» ja vajuta «Salvesta».\nÄra saada võtit kellelegi. Tasuta paketis võib Google saadetud fotosid ja tekste kasutada oma teenuste parandamiseks.'],
+ ['Kui AI ei vasta','«High demand» tähendab, et mudel on ülekoormatud: oota veidi ja proovi uuesti. «Quota» või «limit» tähendab, et sinu projekti limiit on täis.'],
+ ['Kasutamine','Pane toit kirja kohe pärast söömist. Vajuta söögikorra juures + ja vali toode. Foto põhjal tehtud hinnangut kontrolli alati, eriti portsjoni kaalu. Kehakaalu märgi «Aruannetes».'],
+ ['Soovitused','Söö umbes samal ajal: vaikimisi 08:00, 13:00 ja 17:00. Aega saab muuta menüüs «Meeldetuletused». Joo päeva jooksul vett. Kaalu ennast hommikul tühja kõhuga samades tingimustes. Jälgi muutust mitme nädala, mitte ühe päeva lõikes. Haiguste ja ravimite korral aruta toitumist arstiga.'],
+ ['Meeldetuletused Xiaomi jt telefonides','Kui teavitused ei tule: telefoni seaded → rakendused → «Põssu» → luba automaatkäivitus ja teavitused, aku seadetes vali «Piiranguteta».']]};
+function help(){const l=LANG();return `<div class="raw"><h1>${{ru:'Справка',et:'Abi',en:'Help'}[l]}</h1>${HELP[l].map(([h,t],i)=>`<div class="card"><h2>${h}</h2><div style="white-space:pre-line;margin-top:6px">${t}</div>${i===1?`<a class="btn" href="${KEYURL}">${{ru:'Открыть Google AI Studio',et:'Ava Google AI Studio',en:'Open Google AI Studio'}[l]}</a>`:''}</div>`).join('')}</div>`}
+function welcome(){return `<div class="welcome raw"><img src="hello.jpg" alt=""><h1>Поросёнок Похрюша</h1><div class="m">Põrsas Põssu · Oinky the Piglet</div><div class="m" style="margin-top:14px">Выбери язык · Vali keel · Choose language</div><button class="p" onclick="setLang('ru')">Русский</button><button class="p" onclick="setLang('et')">Eesti</button><button class="p" onclick="setLang('en')">English</button></div>`}
+Object.assign(ET,{'Лекарства и витамины':'Ravimid ja vitamiinid','💊 Лекарства и витамины':'💊 Ravimid ja vitamiinid','Добавь то, что принимаешь каждый день':'Lisa, mida võtad iga päev','Дозировка (как назначено)':'Annus (nagu määratud)','Время напоминания (необязательно)':'Meeldetuletuse aeg (valikuline)','Принимай лекарства по назначению врача. Приложение не проверяет дозы и совместимость.':'Võta ravimeid arsti määratud viisil. Rakendus ei kontrolli annuseid ega koostoimeid.','Список пуст':'Nimekiri on tühi','Удалить из списка?':'Kas eemaldada nimekirjast?','Напоминания':'Meeldetuletused','Напоминать о записи еды':'Tuleta toidu kirjapanekut meelde','Если еда уже записана, напоминание не придёт. Телефон может задержать его на несколько минут.':'Kui toit on juba kirjas, meeldetuletust ei tule. Telefon võib seda mõne minuti edasi lükata.','Не забудь записать еду в дневник':'Ära unusta toitu päevikusse kirja panna','Справка':'Abi'});
+const TABS={diary:['Дневник',diary],coach:['Тренер',coach],reports:['Отчёты',reports],profile:['Цели',profile],more:['Ещё',more]};
+function open_(fn){stopScan();stack.push(fn);render();scrollTo(0,0)}
+function goBack(){stopScan();if(stack.length){stack.pop();if(!stack.some(f=>f===recipeForm))draft=null;render();return true}if(tab!=='diary'&&S.profile){tab='diary';render();return true}return false}
+function render(){const fn=!S.cfg.lang?welcome:stack.at(-1)||(S.profile?TABS[tab][1]:profile);view.innerHTML=fn();if(fn===search)showList();
+  $('#nav').style.display=S.cfg.lang&&S.profile?'':'none';$('#nav').innerHTML=S.profile?Object.entries(TABS).map(([k,[l]])=>`<button class="${k===tab?'on':''}" onclick="stopScan();tab='${k}';stack=[];draft=null;render()">${{diary:'<span>📖</span>',coach:'<span>✨</span>',reports:'<span>📊</span>',profile:'<span>🎯</span>',more:'<span>☰</span>'}[k]}${l}</button>`).join(''):'';
+  syncReminders();}
+document.documentElement.lang=S.cfg.lang||'ru';pruneThumbs();render();onResume();
+</script>
+<script src="report.js"></script></body></html>
