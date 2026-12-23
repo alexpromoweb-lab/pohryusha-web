@@ -1,5 +1,7 @@
 # Поросёнок Похрюша · Oinky the Piglet
 
+<p align="center"><img src="board.png" alt="Поросёнок Похрюша" width="320"></p>
+
 **[Русский](#русский) · [English](#english)**
 
 👉 **https://alexpromoweb-lab.github.io/pohryusha-web/**
