@@ -41,6 +41,7 @@
     const style=document.createElement('style');
     style.textContent='[onclick*="remindScreen"],[onclick="syncHealth()"]{display:none!important}@media print{body>*:not(#printRoot){display:none!important}body{padding:0!important;margin:0!important;background:#fff!important}}';
     document.head.appendChild(style);
+    const ff=document.createElement('style');ff.textContent=REP_FONT.replace(/body,table\{[^}]*\}$/,'');document.head.appendChild(ff);
     for(const list of Object.values(HELP))for(let i=list.length-1;i>=0;i--)if(/Xiaomi|Напоминани|Meeldetulet|Reminder/i.test(list[i][0]))list.splice(i,1);
     const back=document.createElement('button');back.id='webBack';back.className='p';
     back.style.cssText='position:fixed;left:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:20;width:auto;margin:0;box-shadow:0 2px 10px #0005';
